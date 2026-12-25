@@ -3,7 +3,7 @@
 // list at once, so they are built side by side and the lab finds them ready. It runs once for each aircraft, changes nothing
 // in the lab, and if a program is not on the list the lab builds it as before.
 (() => {
-  const at = /\/(helios|tyto|orion|chiron|zephyr)\/(?:index\.html)?$/.exec(location.pathname), U = navigator.userAgent, G = {"helios": "4791c7e5", "tyto": "7108fb8e", "orion": "ba133d47", "chiron": "7ccd935c", "zephyr": "3727862d"}, K = 'nx.gfx';
+  const at = /\/(helios|tyto|orion|zephyr)\/(?:index\.html)?$/.exec(location.pathname), U = navigator.userAgent, G = {"helios": "4791c7e5", "tyto": "7108fb8e", "orion": "ba133d47", "zephyr": "3727862d"}, K = 'nx.gfx';
   if (!at || !G[at[1]] || !/(^|\.)cashio\.us$|\.github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname) || !/Windows/.test(U) || !/Chrome\//.test(U) || !window.WebGL2RenderingContext) return;
   const lab = at[1], P = WebGL2RenderingContext.prototype, link = P.linkProgram, had = () => { try { return JSON.parse(localStorage.getItem(K) || '{}'); } catch (e) { return {}; } };
   if (had()[lab] === G[lab]) return;

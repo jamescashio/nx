@@ -712,7 +712,7 @@ ${d.more ? `<div class="g" style="grid-template-columns:1fr"><div class="k">${d.
 })();
 </script>
 <script src="../sense.js?v=b0992498"></script>
-<script src="../smooth.js?v=95db345b"></script>
+<script src="../smooth.js?v=8eaf96ed"></script>
 <script src="../frame.js?v=589a8e15"></script>
 <script type="module" src="./app.js"></script>
 <script>/*nx-speed*/(()=>{try{const L='talos',D=document,K='nxlab-speed';let o=0,h=D.hidden,n=0,a=0,w=0,p=0,s=0;const open=()=>{const b=D.getElementById('boot');return !D.getElementById('nxl')&&(!b||b.hidden||!b.offsetParent)},put=x=>{try{const m=JSON.parse(localStorage.getItem(K)||'{}');m[L]=Object.assign({},x,{d:Date.now(),s:innerWidth+'x'+innerHeight});localStorage.setItem(K,JSON.stringify(m))}catch(e){}};D.addEventListener('visibilitychange',()=>{if(D.hidden){h=1;p=0}});const f=t=>{if(!o){if(open()){o=h?-1:t;s=t+1500;put({o:h?0:Math.round(t)/1e3})}}else if(t>=s){if(p){const d=t-p;n++;a+=d;if(d>w)w=d}p=t;if(a>=8e3)return put({o:o<0?0:Math.round(o)/1e3,f:+(n*1e3/a).toFixed(n*1e3/a<10?1:0),w:Math.round(w)})}requestAnimationFrame(f)};requestAnimationFrame(f)}catch(e){}})()</script> </body>

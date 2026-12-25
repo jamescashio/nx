@@ -28,7 +28,8 @@ export const KIT = {
   halo: ['Halo radiator', 8.0, 'A radiator wheel under the rotors with two loops, one for the batteries and one for the motors, each with its own pump'],
   link: ['Starlink and backup radios', 1.8, 'A Starlink Mini on the crown, plus cellular and a direct radio on the nose deck'],
   sight: ['Sight cameras', .9, 'Eight small cameras that let a controller see straight through the aircraft'],
-  guard: ['Wire and traffic sensors', 1.6, 'Two small lidars and a radar that look for wires, birds and other aircraft'],
+  // 1.6 kg for the wire and traffic sensors, then the gust laser: 4.1 for the laser, .9 for two vanes, 1.0 for wiring and .5 for two hook cameras. All estimates
+  guard: ['Gust, wire and traffic sensors', 8.1, 'A laser that feels gusts ahead, with two small vanes on the nose and two cameras at the hook, 14 lb (6.5 kg) of it. Then two small lidars and a radar that look for wires, birds and other aircraft'],
   // Canopy and rocket from Magnum's soft pack list, rated for 300 and 450 kg: 6.8 and 9.95 kg, plus half a kilogram of mount and line, which is an estimate
   chute: ['Parachute in the crown', 7.3, 'One canopy for the empty aircraft, fired up and clear of both rotors. The Sprint carries a smaller one than the two heavier versions.']
 };
@@ -87,12 +88,13 @@ export function aircraft(c) {
 }
 // Balance. Where each weight sits, in metres ahead of the mast line (behind it is negative), read off the drawn model. The rotors, mast, lift motors, winches, halo, parachute, the pod and the load on the hook all sit on the mast line.
 // The body battery sits 4.3 in (11 cm) ahead of the mast line, between the front and rear leg roots, to balance the tail. The Turbo generator keeps its battery flat in the nose floor, so that it balances the turbine and generator behind the mast.
+export const GLZ = { kg: 6.5, x: 1.29 }; // the laser and vanes sit in the nose, the two cameras at the hook
 export const STA = { tail: -3.55, frame: -.15, avio: 1.37, eyes: .38, legs: .10, link: .37, pack: .13, nosePack: 1.03, saddle: .13, tanks: .01, gen: -.63, eng: -1.15, inst: -1.2 };
 // How far the balance point may sit from the mast line: 3 percent of the rotor radius. This limit is an assumption for the study, not a tested figure.
 export const CGLIM = .03;
 export function balance(c) {
   const M = MODES[c.mode], a = aircraft(c), W = Object.fromEntries(PARTS.map(p => [p[0], p[2]])), px = M.eng ? STA.nosePack : STA.pack;
-  let m = W.tail * STA.tail + (W.spine - (c.wing ? 0 : WING.kg)) * STA.frame + W.avio * STA.avio + ((kitOn(c, 'sight') ? KIT.sight[1] : 0) + (kitOn(c, 'guard') ? KIT.guard[1] : 0)) * STA.eyes + (kitOn(c, 'link') ? 1.1 * STA.link : 0) + (upOn(c, 'legs') ? UP.legs[1] * STA.legs : 0) + (upOn(c, 'swap') ? UP.swap[1] * px : 0) + (upOn(c, 'crew') ? UP.crew[1] * STA.frame : 0) + (upOn(c, 'fit') ? UP.fit[1] * STA.frame : 0) + (upOn(c, 'wire') ? UP.wire[1] * .55 : 0);
+  let m = W.tail * STA.tail + (W.spine - (c.wing ? 0 : WING.kg)) * STA.frame + W.avio * STA.avio + ((kitOn(c, 'sight') ? KIT.sight[1] : 0) + (kitOn(c, 'guard') ? KIT.guard[1] - GLZ.kg : 0)) * STA.eyes + (kitOn(c, 'guard') ? GLZ.kg * GLZ.x : 0) + (kitOn(c, 'link') ? 1.1 * STA.link : 0) + (upOn(c, 'legs') ? UP.legs[1] * STA.legs : 0) + (upOn(c, 'swap') ? UP.swap[1] * px : 0) + (upOn(c, 'crew') ? UP.crew[1] * STA.frame : 0) + (upOn(c, 'fit') ? UP.fit[1] * STA.frame : 0) + (upOn(c, 'wire') ? UP.wire[1] * .55 : 0);
   if (M.eng) m += (a.pack + M.hw) * px + M.eng * STA.eng + M.genKg * STA.gen + M.inst * STA.inst + (M.tank + a.fuel) * STA.tanks;
   else m += Math.min(a.pack, bodyPack(c)) * STA.pack + (Math.max(0, a.pack - bodyPack(c)) + (M.hw || 0)) * STA.saddle;
   const x = m / a.kg, lim = CGLIM * (c.D || DISC[0]) / 2; return { x, lim, ok: Math.abs(x) <= lim, m, kg: a.kg, xLoad: m / (a.kg + (c.kg || 0)) };

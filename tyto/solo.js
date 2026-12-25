@@ -14,7 +14,7 @@ export const LOADS = {
   far: { n: 'Farthest', s: 'Nothing but fuel', wing: 'long', gens: 2, mods: 4, kw: .05, h: 18000, pay: [] }
 };
 export const TRIM = ['Trim weight in the nose', 29, 3.1];   // only with the standard wings, so it never gets tail heavy as the tank empties
-const OUT = ['Seats, trim and dash', 'Canopy', 'Cabin heat pump', 'Boarding ladder and floor lid', 'Second parachute handle and cable'];   // what comes out with the people
+const OUT = ['Seats, trim and dash', 'Airbag belts, headrests and filter', 'Canopy', 'Cabin heat pump', 'Boarding ladder and floor lid', 'Second parachute handle and cable'];   // what comes out with the people
 export const BASE = PARTS.filter(([n]) => !OUT.includes(n)), ADD = [['Flat lid where the canopy was', 13.3, 1.25], ['Self flying computers, traffic radar and cameras', 18, 1.75], ['Two Starlink kits and a backup radio', 4.45, .2]];
 const HOT = .9 + AIKW, sum = (L, f) => L.reduce((a, q) => a + f(q), 0);
 // air at a height: how thin it is, next to sea level

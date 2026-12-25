@@ -28,7 +28,7 @@
     }
     return { g, set(level, speed, t = .12) { const n = C.currentTime; g.gain.setTargetAtTime(level, n, t); for (const [a, b] of par) a.setTargetAtTime(b * speed, n, t); } };
   }
-  const eng = {}; let wind = null, rush = null;
+  const eng = {}, solo = { k: '', t: 0 }; let wind = null, rush = null;
   function start() {
     if (A) { A.resume(); return; } A = new (window.AudioContext || window.webkitAudioContext)(); vG = A.createGain(); fG = A.createGain(); const lim = A.createDynamicsCompressor(); vG.connect(lim); fG.connect(lim); lim.connect(A.destination); noise = makeNoise(A); fG.gain.value = 0; levels();
     const nz = (type, hz, q) => { const s = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain(); s.buffer = noise; s.loop = true; f.type = type; f.frequency.value = hz; f.Q.value = q; g.gain.value = 0; s.connect(f).connect(g).connect(fG); s.start(); return { f: f.frequency, g: g.gain }; }; wind = nz('lowpass', 260, .3); rush = nz('bandpass', 700, .8);
@@ -44,7 +44,8 @@
     if (!A || !M.on || A.state !== 'running') return; levels(); const T = window.nxTour, run = $('.run'), r = run.getBoundingClientRect(), inRun = !!T && r.bottom > innerHeight * .5, W = {}; let sp = 0, up = 1;
     if (inRun) { const p = T.P; for (let i = 1; i < 7; i++) { const w = ss(i + .08, i + .34, p) * (1 - ss(i + .55, i + 1, p)); if (w > .01) { W[WHO[i]] = w; up = .8 + .42 * ss(i + .1, i + .9, p); } } if (p > 6.75) for (const k in ENG) W[k] = .16 * ss(6.75, 7.1, p); sp = lastP === null ? 0 : Math.abs(p - lastP) / .09; lastP = p; }
     else { lastP = null; for (const k in cards) if (cards[k] > .3) W[k] = .3 * ss(.3, .7, cards[k]); }
-    for (const k in ENG) { const w = (NXMOVE() ? W[k] : 0) || 0; if (w && !eng[k]) eng[k] = engine(A, k, fG, noise); if (eng[k]) eng[k].set(w * .9, w ? .55 + .45 * w * up : .4, .16); }
+    const one = performance.now() < solo.t ? solo.k : ''; if (one) for (const k in ENG) W[k] = k === one ? .9 : 0;
+    for (const k in ENG) { const w = (NXMOVE() || one ? W[k] : 0) || 0; if (w && !eng[k]) eng[k] = engine(A, k, fG, noise); if (eng[k]) eng[k].set(w * .9, w ? .55 + .45 * w * up : .4, .16); }
     const top = $('.hero').getBoundingClientRect().bottom > 80, n = A.currentTime; wind.g.setTargetAtTime(0, n, .5); rush.g.setTargetAtTime(Math.min(.16, sp * .10), n, .12); rush.f.setTargetAtTime(420 + Math.min(1600, sp * 1100), n, .12);
   }, 90);
   const NXMOVE = () => !window.NX || NX.on;
@@ -91,5 +92,5 @@
   document.addEventListener('visibilitychange', () => { if (!A) return; document.hidden ? (A.suspend(), walk && hold()) : M.on && A.resume(); });
   paint(); NXN.sound({ btn: '#sb,#walkB', on: () => M.on, set: turn, get: () => ({ mus: M.mus / MID.mus, vo: M.vo / MID.vo, fx: M.fx / MID.fx }), put: l => { for (const k in MID) M[k] = Math.min(100, Math.round((l[k] ?? 1) * MID[k])); levels(); paint(); } });
   const song = NXN.tune({ on: () => M.on, vol: () => lev('mus') * .3, duck: () => !!A && talking(), src: () => 'snd/home.mp3' });
-  window.nxSound = { M, ENG, engine, makeNoise, get walk() { return walk; }, get talking() { return !!A && talking(); }, get voice() { return !!voice; }, song, eng, begin, step, end, CUT, LINES };
+  window.nxSound = { hear(k, s = 4.5) { if (!k) { solo.t = 0; return; } if (!M.on) turn(true); if (!M.fx) { M.fx = MID.fx; levels(); paint(); } talk(-1); solo.k = k; solo.t = performance.now() + s * 1000; }, M, ENG, engine, makeNoise, get walk() { return walk; }, get talking() { return !!A && talking(); }, get voice() { return !!voice; }, song, eng, begin, step, end, CUT, LINES };
 })();

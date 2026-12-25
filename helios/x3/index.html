@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Aero-X3 Laminar Lab</title>
+<meta name="claude:search" content="Aero-X3, interactive 3D lab for a seven seat laminar flow hybrid electric vertical takeoff aircraft: showroom, wind tunnel, hover rig and test flight. Tesla inspired concept, cAshIo AI NX Works.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#171a20;--mut:#5c5e62;--line:#d9dbdf;--bg:#fff;--soft:#f4f4f5;--red:#c8141e;--blue:#1d5fd1;--ok:#0f7a43;--warn:#9a5b00;--lam:#1677c9;--tur:#d9630b;--stage:#e6e8eb}
+*{box-sizing:border-box}html{font-size:16px;-webkit-text-size-adjust:100%}
+body{margin:0;font:400 1rem/1.5 Figtree,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg)}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#app{height:100vh;height:100dvh;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) clamp(330px,27rem,42vw);grid-template-areas:"top top" "stage panel"}
+header{grid-area:top;display:flex;align-items:center;gap:1rem;padding:.55rem 1.1rem;border-bottom:1px solid var(--line);background:#fff;z-index:3;min-width:0}
+h1{font-size:1.12rem;font-weight:600;margin:0;white-space:nowrap}
+nav{display:flex;gap:.15rem;margin:0 auto;overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+nav button{border:0;background:none;padding:.5rem .95rem;border-radius:.3rem;font-weight:500;white-space:nowrap}nav button:hover{background:var(--soft)}nav button[aria-selected=true]{background:var(--ink);color:#fff}
+.tools{display:flex;gap:.3rem;align-items:center}.tools button{border:0;background:none;border-radius:.3rem;min-width:2.5rem;height:2.5rem;font-weight:500}.tools button:hover{background:var(--soft)}.tools button[aria-pressed=true]{background:var(--soft)}
+#stage{grid-area:stage;position:relative;overflow:hidden;background:var(--stage);min-height:0;touch-action:none}
+#stage canvas{display:block;width:100%;height:100%;cursor:grab}#stage canvas:active{cursor:grabbing}
+#stage.dark{color:#fff}
+.views{position:absolute;left:50%;bottom:1rem;transform:translateX(-50%);display:flex;gap:.2rem;background:rgba(255,255,255,.86);border-radius:.35rem;padding:.25rem;max-width:calc(100% - 1rem);overflow-x:auto;color:var(--ink);scrollbar-width:none}
+.views button{border:0;background:none;border-radius:.25rem;padding:.4rem .8rem;white-space:nowrap;font-weight:500;font-size:.92rem}.views button:hover{background:#e9eaec}.views button[aria-pressed=true]{background:var(--ink);color:#fff}
+#hud{position:absolute;left:1.2rem;top:1.1rem;right:1.2rem;display:flex;gap:.5rem;flex-wrap:wrap;pointer-events:none}
+#hud div{background:rgba(15,18,23,.62);padding:.5rem .8rem;border-radius:.35rem}#hud div b{display:block;font-size:1.9rem;font-weight:500;line-height:1.1;font-variant-numeric:tabular-nums}#hud div span{font-size:.86rem;opacity:.85}
+#say{position:absolute;left:1.2rem;right:1.2rem;bottom:4.4rem;max-width:34rem;pointer-events:none;background:rgba(15,18,23,.72);color:#fff;padding:.7rem .95rem;border-radius:.35rem}#say b{display:block;font-weight:600}
+#key{position:absolute;left:1.2rem;bottom:4.4rem;display:flex;gap:1.1rem;flex-wrap:wrap;font-size:.9rem;pointer-events:none}#key i{display:inline-block;width:1.5rem;height:.3rem;border-radius:2px;margin-right:.4rem;vertical-align:middle}
+#lbl{position:absolute;inset:0;pointer-events:none;overflow:hidden}#lbl div{position:absolute;left:0;top:0;font-size:.86rem;font-weight:500;white-space:nowrap}#lbl div::before{content:"";position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--red);border:2px solid #fff}#lbl span{z-index:1;position:absolute;left:.7rem;top:-.75rem;background:rgba(255,255,255,.9);color:var(--ink);padding:.12rem .5rem;border-radius:.25rem}
+#boot{position:absolute;inset:0;display:grid;place-items:center;background:var(--stage);color:var(--mut)}
+#panel{grid-area:panel;overflow-y:auto;padding:1.7rem 1.6rem 2rem;border-left:1px solid var(--line);background:#fff}
+h2{font-size:1.85rem;font-weight:600;margin:0 0 .35rem;line-height:1.15;letter-spacing:-.01em;text-wrap:balance}h3{font-size:1.06rem;font-weight:600;margin:1.7rem 0 .55rem}p{margin:0 0 .8rem}.mut{color:var(--mut)}small,.sm{font-size:.88rem}
+.big{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin:1.2rem 0 .4rem}.big b{display:block;font-size:1.5rem;font-weight:500;line-height:1.15;font-variant-numeric:tabular-nums}.big span{font-size:.85rem;color:var(--mut);display:block}
+.sw{display:flex;gap:.65rem;flex-wrap:wrap}.sw button{width:2.75rem;height:2.75rem;border-radius:50%;border:1px solid #b9bcc2;padding:0;box-shadow:inset 0 -.5rem .7rem rgba(0,0,0,.18),inset 0 .4rem .6rem rgba(255,255,255,.35);background:var(--c)}.sw button[aria-pressed=true]{outline:3px solid var(--blue);outline-offset:3px}
+.btn{border:0;border-radius:.3rem;background:var(--soft);padding:.62rem 1rem;font-weight:500}.btn:hover{background:#e8e9eb}.btn[aria-pressed=true]{background:var(--ink);color:#fff}.btn.go{background:var(--blue);color:#fff;width:100%;padding:.75rem}.btn.go:hover{background:#174fae}.btn.red{background:var(--red);color:#fff}
+.row{display:flex;gap:.5rem;flex-wrap:wrap}.row .btn{flex:1 1 auto}
+.sl{display:grid;grid-template-columns:1fr auto;gap:0 1rem;margin:.85rem 0}.sl output{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}.sl input{grid-column:1/3;width:100%;accent-color:var(--ink);height:1.7rem;margin:0}.sl small{grid-column:1/3;color:var(--mut)}
+.ck{display:flex;gap:.6rem;align-items:center;padding:.35rem 0}.ck input{width:1.2rem;height:1.2rem;accent-color:var(--ink);flex:none}
+.verdict{border-left:0;background:var(--soft);padding:.85rem 1rem;border-radius:.35rem;margin:1rem 0}.verdict b{display:block}.verdict.ok b{color:var(--ok)}.verdict.warn b{color:var(--warn)}.verdict.bad b{color:var(--red)}
+.bars{display:grid;gap:.55rem;margin:.5rem 0 1rem}.bar span{display:flex;justify-content:space-between;font-size:.92rem;gap:1rem}.bar span b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.bar i{display:flex;height:.8rem;background:var(--soft);border-radius:.2rem;overflow:hidden;margin-top:.2rem}.bar i u{display:block;height:100%;transition:width .18s}
+table{width:100%;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:.5rem .5rem .5rem 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600}td small{display:block;color:var(--mut)}.tw{overflow-x:auto}
+details{border-bottom:1px solid var(--line);padding:.8rem 0}details:first-of-type{border-top:1px solid var(--line);margin-top:1.7rem}summary{font-weight:600;cursor:pointer}details>*:not(summary){margin-top:.7rem}ul{padding-left:1.1rem;margin:.4rem 0}li{margin:.35rem 0}a{color:var(--blue)}
+.fans{position:relative;width:100%;aspect-ratio:1.087;margin:.8rem 0}.fans svg{position:absolute;inset:0;width:100%;height:100%}.fans button{position:absolute;transform:translate(-50%,-50%);width:12.4%;aspect-ratio:1;border-radius:50%;border:3px solid var(--blue);background:#fff;font-weight:600;font-size:.95rem;padding:0;line-height:1.1}.fans button.one{border-color:#e08a00;background:#fff5e3}.fans button.off{border-color:var(--red);background:#fdeaea;color:var(--red)}
+#scrub{width:100%;accent-color:var(--red);height:2rem}.t{display:flex;justify-content:space-between;font-size:.9rem;font-variant-numeric:tabular-nums}
+.ph button{display:block;width:100%;text-align:left;border:0;background:none;padding:.55rem .7rem;border-radius:.3rem}.ph button:hover{background:var(--soft)}.ph button[aria-current=true]{background:var(--soft);font-weight:600}
+footer{margin-top:1.6rem;color:var(--mut);font-size:.86rem}
+@media (max-width:860px){#app{height:auto;min-height:100dvh;grid-template:auto auto auto/minmax(0,1fr);grid-template-areas:"top" "stage" "panel"}header{position:sticky;top:0;flex-wrap:wrap;gap:.35rem .5rem;padding:.4rem .8rem}h1{flex:1}nav{order:3;width:100%;margin:0}nav button{flex:1 0 auto;padding:.5rem .7rem}#stage{position:sticky;top:6.1rem;height:46vh;height:46svh;z-index:2}#panel{border:0;padding:1.3rem 1rem 2rem}.views{bottom:.4rem}.views button{padding:.35rem .6rem;font-size:.86rem}#say{bottom:3.2rem;left:.6rem;right:.6rem;padding:.45rem .7rem;font-size:.86rem}#hud{left:.6rem;top:.6rem;gap:.35rem}#hud div{padding:.3rem .55rem}#hud div b{font-size:1.2rem}#hud div span{font-size:.75rem}#key{left:.8rem;bottom:3.2rem;font-size:.78rem;gap:.7rem}#lbl div{font-size:.74rem}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script type="module" src="lab.js"></script>
+</head>
+<body>
+<div id="app">
+<header><h1><a href="../index.html#past" style="font-weight:500;font-size:.95rem;margin-right:.6rem">Back to Pegasus</a>Aero-X3</h1>
+<nav role="tablist" aria-label="Lab areas"><button role="tab" data-m="show" aria-selected="true">Showroom</button><button role="tab" data-m="tunnel" aria-selected="false">Wind tunnel</button><button role="tab" data-m="hover" aria-selected="false">Hover rig</button><button role="tab" data-m="fly" aria-selected="false">Fly</button></nav>
+<div class="tools"><button id="snd" aria-pressed="false">Sound</button><button id="tsD" aria-label="Smaller text">A−</button><button id="tsU" aria-label="Larger text">A+</button></div></header>
+<div id="stage"><div id="hud" aria-live="off"></div><div id="key" hidden></div><div id="lbl" hidden></div><div id="say" hidden></div><div class="views" id="views"></div><div id="boot" role="status">Building the aircraft…</div></div>
+<main id="panel">
+<section data-s="show">
+<h2>Nothing sticks out, so the air stays smooth</h2>
+<p class="mut">Seven seats, straight up takeoff, and every lift fan hides behind flush shutters in cruise.</p>
+<div class="big" id="bigS"></div>
+<h3 id="pName">Paint: Pearl white</h3><div class="sw" id="sw"></div>
+<h3>Try it</h3>
+<div class="row"><button class="btn" id="bGull" aria-pressed="false">Gull doors</button><button class="btn" id="bShut" aria-pressed="false">Lift shutters</button><button class="btn" id="bGear" aria-pressed="false">Gear up</button><button class="btn" id="bLab" aria-pressed="false">Labels</button></div>
+<div class="row" style="margin-top:.5rem"><button class="btn red" id="bLight" aria-pressed="false">Start the light show</button></div>
+<h3>Skin</h3>
+<div class="row" id="skin"><button class="btn" data-v="0" aria-pressed="true">Paint</button><button class="btn" data-v="1" aria-pressed="false">Laminar map</button><button class="btn" data-v="2" aria-pressed="false">Pressure map</button><button class="btn" data-v="3" aria-pressed="false">See through</button></div>
+<label class="sl"><span>Pull it apart</span><output id="exO">0%</output><input id="ex" type="range" min="0" max="100" value="0"></label>
+<details open><summary>What changed, and why it is better</summary><ul>
+<li><b>No exposed propellers.</b> Six lift bays and one ring fan replace the open props of the X2, so nothing churns the air before it reaches the wing.</li>
+<li><b>Twelve lift motors, two per bay.</b> They turn opposite ways. Lose any one and it still hovers at full weight.</li>
+<li><b>Clean outer wing.</b> No joint ahead of 76% of the chord, and it is thickest near the middle, so air keeps speeding up over the front half.</li>
+<li><b>The ring fan eats the slow air</b> that builds up along the body, before it can become wake.</li>
+<li><b>No canards.</b> The aircraft in your video has them. Here they would drag a turbulent wake over the main wing.</li></ul></details>
+<details><summary>How it compares</summary><div class="tw"><table id="cmp"></table></div></details>
+<details><summary>Sources and limits</summary>
+<p>The X3 figures are my estimates from a small drag and momentum model, not test data. Flutter, icing, shutter sealing, fan noise and certification are all still open.</p>
+<ul class="sm"><li>Your video shows the Horizon Cavorite X7: <a href="https://www.flyingmag.com/horizon-aircraft-announces-plans-for-7-seat-hybrid-evtol-design/">FLYING</a>, <a href="https://evtol.news/news/horizon-bets-on-extended-range-with-hybrid-cavorite-x7">Vertical Flight Society</a>. It does have a pusher propeller at the back.</li>
+<li>Laminar airfoil data, smooth to 55% of the chord on top: <a href="https://ntrs.nasa.gov/api/citations/19900003226/downloads/19900003226.pdf">NASA HSNLF(1)-0213</a></li>
+<li>Steps, gaps and insects: <a href="https://ntrs.nasa.gov/api/citations/19880005571/downloads/19880005571.pdf">NASA 1988</a>, <a href="https://ntrs.nasa.gov/api/citations/20040110294/downloads/20040110294.pdf">NASA 2004</a></li>
+<li>A laminar business jet in development: <a href="https://www.flyingmag.com/otto-laminar-flow-testing-low-drag-bizjet/">FLYING on Otto Aerospace</a></li></ul></details>
+<footer>cAshIo AI, NX Works. Tesla inspired concept study. Not a Tesla product, and not affiliated with or endorsed by Tesla.</footer>
+</section>
+<section data-s="tunnel" hidden>
+<h2>Break the smooth air yourself</h2>
+<p class="mut">Blue skin flow is laminar. Orange is turbulent, and that is the drag you pay for.</p>
+<div class="big" id="bigT"></div><div class="verdict" id="vT" aria-live="polite"></div>
+<h3>Drag now</h3><div class="bars" id="bT"></div>
+<h3>Conditions</h3><div class="row" id="pre"><button class="btn" data-p="clean">Clean cruise</button><button class="btn" data-p="bugs">Bug season</button><button class="btn" data-p="step">Shutter sticks out</button><button class="btn" data-p="rain">Rain</button><button class="btn" data-p="stall">Stall it</button></div>
+<label class="sl"><span>Airspeed</span><output id="ktO"></output><input id="kt" type="range" min="90" max="320" step="5" value="270"></label>
+<label class="sl"><span>Altitude</span><output id="ftO"></output><input id="ft" type="range" min="0" max="30000" step="1000" value="25000"></label>
+<label class="sl"><span>Nose angle</span><output id="alO"></output><input id="al" type="range" min="-3" max="18" step=".25" value="2"></label>
+<label class="ck"><input type="checkbox" id="lv" checked> Hold level flight, so the angle follows speed and altitude</label>
+<label class="sl"><span>Bug strikes on the leading edge</span><output id="bugO"></output><input id="bug" type="range" min="0" max="24" value="0"></label>
+<label class="sl"><span>Lift shutter sits proud by</span><output id="stO"></output><input id="st" type="range" min="0" max=".03" step=".001" value="0"><small id="critO"></small></label>
+<label class="ck"><input type="checkbox" id="rain"> Rain film on the skin</label>
+<label class="ck"><input type="checkbox" id="suck"> Suction through tiny holes in the skin</label>
+<h3>Smoke</h3>
+<label class="sl"><span>Slide the smoke sheet along the wing</span><output id="wzO"></output><input id="wz" type="range" min="-8.8" max="8.8" step=".1" value="5.4"></label>
+<label class="ck"><input type="checkbox" id="fSk" checked> Skin flow</label><label class="ck"><input type="checkbox" id="fSh" checked> Smoke sheet</label><label class="ck"><input type="checkbox" id="fTp" checked> Wing tip curl, strongest when slow</label>
+<h3>Skin</h3><div class="row" id="skinT"><button class="btn" data-v="0" aria-pressed="false">Paint</button><button class="btn" data-v="1" aria-pressed="true">Laminar map</button><button class="btn" data-v="2" aria-pressed="false">Pressure map</button></div>
+</section>
+<section data-s="hover" hidden>
+<h2>Switch a lift motor off and see if it holds</h2>
+<p class="mut">Tap a bay: once loses one of its two motors, twice loses both, a third tap repairs it.</p>
+<div class="fans" id="fans"></div>
+<div class="verdict" id="vH" aria-live="polite"></div>
+<div class="big" id="bigH"></div>
+<h3>Thrust per bay</h3><div class="bars" id="bH"></div>
+<h3>Conditions</h3>
+<label class="sl"><span>Weight</span><output id="lbO"></output><input id="lb" type="range" min="5900" max="7500" step="50" value="7500"></label>
+<label class="sl"><span>Balance point</span><output id="cgO"></output><input id="cg" type="range" min="-.3" max=".3" step=".01" value="0"></label>
+<label class="sl"><span>Pad altitude</span><output id="haO"></output><input id="ha" type="range" min="0" max="10000" step="500" value="0"></label>
+<label class="sl"><span>Vectoring shutters</span><output id="vnO"></output><input id="vn" type="range" min="-100" max="100" value="0"></label>
+<div class="row"><button class="btn" id="hFix">Repair everything</button><button class="btn" id="hRand">Surprise failure</button></div>
+</section>
+<section data-s="fly" hidden>
+<h2>Take it up and watch the shutters close</h2>
+<p class="mut">Vertical takeoff, transition, laminar cruise, then braking regen into the landing. The gauges show real figures for each phase, but the route is shortened to fit in a minute and a half.</p>
+<div class="row"><button class="btn go" id="play">Take off</button></div>
+<input id="scrub" type="range" min="0" max="90" step=".05" value="0" aria-label="Flight time"><div class="t"><span id="tN">0:00</span><span id="tE"></span></div>
+<div class="big" id="bigF"></div><h3>Power now</h3><div class="bars" id="bF"></div>
+<h3>Sky</h3><div class="row" id="sky"><button class="btn" data-k="day" aria-pressed="true">Day</button><button class="btn" data-k="sunset" aria-pressed="false">Sunset</button><button class="btn" data-k="night" aria-pressed="false">Night</button></div>
+<label class="ck" style="margin-top:.6rem"><input type="checkbox" id="fAir" checked> Show the airflow</label>
+<h3>Chapters</h3><div class="ph" id="ph"></div>
+</section>
+</main>
+</div>
+</body></html>

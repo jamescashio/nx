@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tyto · NX Cashio Aeronautics Lab</title>
+<meta name="description" content="Tyto is a flying wing drawn to be about as quiet as a library from 250 ft (76 m) below. See its three versions, compare its sound and look inside.">
+<meta name="theme-color" content="#16345E">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://cashio.us/nx/tyto-x.html">
+<meta property="og:image" content="https://cashio.us/nx/img/share/tyto.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tyto, a dark flying wing, parked under the stars">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:site_name" content="NX Cashio Aeronautics Lab">
+<meta property="og:title" content="Tyto · NX Cashio Aeronautics Lab">
+<meta property="og:description" content="Tyto is a flying wing drawn to be about as quiet as a library from 250 ft (76 m) below. See its three versions, compare its sound and look inside.">
+<meta name="claude:search" content="Tyto, a near silent electric flying wing from NX Cashio Aeronautics Lab. Pick Electric, Extender or Solo to see each version and its figures, compare its noise with everyday sounds, reveal how its belly screen hides it against the sky, and look inside through glass skin. A product page for a quiet aircraft design study.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&amp;display=swap">
+<script>if(!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('js')</script>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light}
+body{margin:0;background:#0B1B33}
+[hidden]{display:none!important}
+.if{display:contents}
+[data-p]:not([data-p=shown])[aria-pressed=true]{background:#F4B860!important;color:#0B1B33!important}
+button:focus-visible,a:focus-visible{outline:3px solid #F4B860;outline-offset:3px}
+.cap{display:inline-block}
+.wide{white-space:pre}
+.hear{display:flex;flex-direction:column;gap:14px;border-top:1px solid #A9B7C9;padding-top:24px}
+.hear p{margin:0;font-size:17px;line-height:1.5;color:#34455F;text-wrap:pretty}
+.hear .q{font-size:20px;line-height:1.4;font-weight:600;color:#0B1B33}
+.hear div{display:flex;flex-wrap:wrap;gap:10px}
+.hear button{min-height:50px;padding:0 18px;border:1.5px solid #0B1B33;border-radius:6px;background:transparent;color:#0B1B33;font:600 18px Archivo,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:10px}
+.hear button:hover{background:#D9E1EA}
+.hear button[aria-pressed=true]{background:#0B1B33;color:#FFFFFF}
+.hear svg{width:14px;height:16px;fill:currentColor;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@view-transition{navigation:auto}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+:root{--big:1}
+@media (min-width:1800px) and (min-height:760px){:root{--big:1.12}}@media (min-width:2200px) and (min-height:900px){:root{--big:1.3}}@media (min-width:3000px) and (min-height:1300px){:root{--big:1.6}}
+#top{--zz:calc(var(--z,1)*var(--big));--vh:calc(100vh/var(--zz));--vw:calc(100vw/var(--zz))}
+@supports (height:100svh){#top{--vh:calc(100svh/var(--zz))}}
+.fxb{position:absolute;overflow:hidden;pointer-events:none}
+.fxb canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.js img[data-intro]:not(.lit){opacity:0}
+img[data-intro]{transition:opacity .7s}
+.rv{opacity:0;transform:translateY(34px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.rv.fly{transform:translateY(-90px) scale(1.12);transition-duration:.9s,1.3s}
+.rv.in,.still .rv{opacity:1;transform:none}
+[data-m]{display:grid;place-items:center}
+@media (min-width:761px){
+.hero{min-height:max(calc(860px/var(--big)),min(calc(var(--vh) - 96px),calc(var(--vw)*.62)))!important}
+.band,.hero2{min-height:max(calc(870px/var(--big)),min(var(--vh),calc(var(--vw)*.6)))!important}
+.band h3+p{font-size:clamp(34px,min(calc(var(--vw)*.039),calc(var(--vh)*.064)),92px)!important}
+.band h3{font-size:clamp(22px,calc(var(--vw)*.0125),32px)!important}
+.band h3+p+p{font-size:clamp(20px,calc(var(--vw)*.0115),30px)!important;max-width:28em!important}
+.band>div:not(.fx):not(.fxb){max-width:max(660px,calc(var(--vw)*.44))!important}
+.facts dd{font-size:clamp(58px,min(calc(var(--vw)*.034),calc(var(--vh)*.062)),96px)!important}
+.facts dt{font-size:clamp(17px,calc(var(--vw)*.0098),25px)!important;max-width:13.6em!important}
+}
+@media (max-width: 760px) {
+.hd{gap:0 4px!important}
+.hd>div:first-child{flex-basis:100%!important}
+.nav{flex-wrap:nowrap!important;column-gap:14px!important}
+.nav a{font-size:16px!important}
+.wide{display:none}.wide+.cap::first-letter{text-transform:uppercase}
+.az{gap:0!important}.az button{width:min(38px,8.6vw)!important}
+@media (max-width:380px){.nav a{font-size:15px!important}.nav{column-gap:8px!important}}
+.snd{grid-template-columns:1fr!important;gap:6px!important}
+.band{min-height:0!important;gap:26px!important;padding-bottom:44px!important}
+.band .pic{position:relative!important;inset:auto!important;order:1;width:calc(100% + 40px)!important;max-width:none;height:auto!important;aspect-ratio:1.3;margin:0 -20px}
+.band .fx{order:2}
+.top{top:auto!important;height:620px!important;object-position:56% 100%!important;-webkit-mask-image:linear-gradient(transparent,#000 24%);mask-image:linear-gradient(transparent,#000 24%)}
+.low{gap:330px!important}
+.strip{grid-template-columns:1fr 1fr!important;row-gap:8px!important}
+.strip a{justify-content:flex-start!important}
+.vb{grid-template-columns:1fr 1fr!important;gap:26px 20px!important}
+.facts{display:grid!important;grid-template-columns:1fr 1fr;gap:18px 20px!important}
+.facts dd{font-size:44px!important}
+.tri img{aspect-ratio:1.3!important;object-position:50% 70%}
+.tri .tx{padding-bottom:38px!important}
+.sec{padding-top:56px!important;padding-bottom:56px!important;gap:38px!important}
+.t2{bottom:270px!important;height:470px!important;-webkit-mask-image:linear-gradient(transparent,#000 24%,#000 80%,transparent);mask-image:linear-gradient(transparent,#000 24%,#000 80%,transparent)}
+}
+</style>
+<style>@view-transition{navigation:auto}</style><style>@media (max-width:1190px){.nmL{display:none!important}}</style></head>
+<body>
+<div id="top" style="zoom: calc(var(--z, 1) * var(--big, 1)); font-family: Archivo, 'Helvetica Neue', Arial, sans-serif; color: #FFFFFF; background: #0B1B33; overflow-x: clip">
+<main>
+<section class="hero2" style="position: relative; min-height: 900px; display: flex; flex-direction: column; background: #0D1932; overflow: hidden">
+<img class="top t2" width="3400" height="1350" data-hz="848" data-night="1" data-par="0.25" data-intro src="img/tfront.webp" alt="Tyto seen head on at night, a low flying wing with six fans set into its back" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%">
+<div class="if" data-if="solo" hidden><img class="top t2" width="3400" height="1350" data-hz="848" data-night="1" data-par="0.25" src="img/tsolo.webp" alt="Tyto Solo seen head on at night, the same wing with a smooth lid where the cockpit was" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%"></div>
+<header class="hd" style="position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 32px; padding: 20px clamp(20px, 3.4vw, 48px)"><div style="flex: 1 1 auto"><a href="index.html" aria-label="NX Cashio Aeronautics Lab, home" style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 44px; color: #FFFFFF; text-decoration: none; font-size: 18px; line-height: 1; font-stretch: 125%; font-weight: 600"><span>NX</span><svg aria-hidden="true" viewBox="6 10 336 58" style="height: 19px; width: auto; display: block"><path d="M59 28H30C16 28 8 36 8 47S16 66 30 66H59V57H31C22 57 18 54 18 47S22 37 31 37H59Z" fill="#FFFFFF" fill-rule="evenodd"></path><path d="M177 28H143C131 28 126 33 126 40S131 51 142 51H161C166 51 168 52 168 55S166 58 161 58H128V66H162C173 66 178 61 178 54S173 43 162 43H143C138 43 136 42 136 39S138 36 143 36H177Z" fill="#FFFFFF" fill-rule="evenodd"></path><path d="M189 12H199V32C203 29 208 28 215 28C229 28 235 35 235 47V66H225V47C225 40 221 37 214 37C204 37 199 41 199 48V66H189Z" fill="#FFFFFF" fill-rule="evenodd"></path><path d="M313 28C296 28 286 34 286 47S296 66 313 66S340 60 340 47S330 28 313 28ZM313 37C325 37 330 40 330 47S325 57 313 57S296 54 296 47S301 37 313 37Z" fill="#FFFFFF" fill-rule="evenodd"></path><path d="M88 12H100L126 66H115L109 53H79L73 66H62ZM94 23L83 44H105Z" fill="#FF5A6E" fill-rule="evenodd"></path><path d="M245 12H276V21H266V57H276V66H245V57H256V21H245Z" fill="#5C95FF"></path></svg><span>Aeronautics Lab</span></a></div><nav class="nav" aria-label="Main" style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 28px"><a href="index.html#aircraft" style="display: flex; align-items: center; min-height: 44px; color: #FFFFFF; text-decoration: none; font-size: 17px; font-weight: 550">Aircraft</a><a href="index.html#compare" style="display: flex; align-items: center; min-height: 44px; color: #FFFFFF; text-decoration: none; font-size: 17px; font-weight: 550">Compare</a><a href="index.html#range" style="display: flex; align-items: center; min-height: 44px; color: #FFFFFF; text-decoration: none; font-size: 17px; font-weight: 550">Range</a><a href="index.html#names" class="nmL" style="display: flex; align-items: center; min-height: 44px; color: #FFFFFF; text-decoration: none; font-size: 17px; font-weight: 550">Names</a><a href="index.html#labs" style="display: flex; align-items: center; min-height: 44px; color: #FFFFFF; text-decoration: none; font-size: 17px; font-weight: 550"><span class="wide">Inside the&nbsp;</span><span class="cap">labs</span></a></nav><div class="az" style="display: flex; gap: 4px"><button type="button" id="sb" aria-label="Sound, off" aria-expanded="false" title="Sound" style="width: 44px; height: 44px; border: 0; border-radius: 6px; background: transparent; color: #FFFFFF; cursor: pointer; display: grid; place-items: center"></button><button type="button" data-a="smaller" aria-label="Smaller text" style="width: 44px; height: 44px; border: 0; border-radius: 6px; background: transparent; color: #FFFFFF; font: 600 16px Archivo, sans-serif; cursor: pointer">A−</button><button type="button" data-a="larger" aria-label="Larger text" style="width: 44px; height: 44px; border: 0; border-radius: 6px; background: transparent; color: #FFFFFF; font: 600 20px Archivo, sans-serif; cursor: pointer">A+</button><button type="button" data-m aria-label="Pause motion" style="width: 44px; height: 44px; border: 0; border-radius: 6px; background: transparent; color: #FFFFFF; cursor: pointer"></button></div></header>
+<div class="low" style="position: relative; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 360px; padding: clamp(16px, 2.2vw, 32px) clamp(20px, 5.6vw, 80px) 44px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px 60px"><h1 style="margin: 0; font-size: clamp(64px, 10.4vw, 150px); line-height: 0.92; letter-spacing: -0.03em; font-stretch: 125%; font-weight: 600">Tyto</h1><div style="display: flex; flex-direction: column; gap: 18px; max-width: 420px"><p style="margin: 0; font-size: 24px; line-height: 1.35">Quiet as an owl. Colored like the sky.</p><div><a href="tyto/index.html" style="display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 26px; box-sizing: border-box; border-radius: 6px; background: #F4B860; color: #0B1B33; text-decoration: none; font-size: 18px; font-weight: 650">Open the Tyto lab</a></div></div></div>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 28px 48px"><div class="if" data-if="cabin"><dl class="facts" style="margin: 0; display: flex; flex-wrap: wrap; gap: 20px 56px"><div style="display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 4px"><dt style="font-size: 17px; line-height: 1.35; color: #D3DEEC; max-width: 230px">from 250 ft (76 m) below, likely 37 to 43</dt><dd style="margin: 0; font-size: 58px; line-height: 1; font-stretch: 75%; font-weight: 600; color: #FFFFFF; white-space: nowrap">38 dBA</dd></div><div style="display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 4px"><dt style="font-size: 17px; line-height: 1.35; color: #D3DEEC; max-width: 230px">takeoff roll (133 m)</dt><dd style="margin: 0; font-size: 58px; line-height: 1; font-stretch: 75%; font-weight: 600; color: #FFFFFF; white-space: nowrap">436 ft</dd></div><div style="display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 4px"><dt style="font-size: 17px; line-height: 1.35; color: #D3DEEC; max-width: 230px">on batteries with four aboard (264 km)</dt><dd style="margin: 0; font-size: 58px; line-height: 1; font-stretch: 75%; font-weight: 600; color: #FFFFFF; white-space: nowrap">143 NM</dd></div></dl></div><div class="if" data-if="ext" hidden><dl class="facts" style="margin: 0; display: flex; flex-wrap: wrap; gap: 20px 56px"><div style="display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 4px"><dt style="font-size: 17px; line-height: 1.35; color: #D3DEEC; max-width: 230px">on one tank with four aboard (1,178 km)</dt><dd style="margin: 0; font-size: 58px; line-height: 1; font-stretch: 75%; font-weight: 600; color: #FFFFFF; white-space: nowrap">636 NM</dd></div><div style="display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 4px"><dt style="font-size: 17px; line-height: 1.35; color: #D3DEEC; max-width: 230px">in the air, with 30 minutes held back</dt><dd style="margin: 0; font-size: 58px; line-height: 1; font-stretch: 75%; font-weight: 600; color: #FFFFFF; white-space: nowrap">8.5 hours</dd></div><div style="display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 4px"><dt style="font-size: 17px; line-height: 1.35; color: #D3DEEC; max-width: 230px">from below with its generators running</dt><dd style="margin: 0; font-size: 58px; line-height: 1; font-stretch: 75%; font-weight: 600; color: #FFFFFF; white-space: nowrap">42 dBA</dd></div></dl></div><div class="if" data-if="solo" hidden><dl class="facts" style="margin: 0; display: flex; flex-wrap: wrap; gap: 20px 56px"><div style="display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 4px"><dt style="font-size: 17px; line-height: 1.35; color: #D3DEEC; max-width: 230px">takeoff to landing, with nobody aboard</dt><dd style="margin: 0; font-size: 58px; line-height: 1; font-stretch: 75%; font-weight: 600; color: #FFFFFF; white-space: nowrap">35 hours</dd></div><div style="display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 4px"><dt style="font-size: 17px; line-height: 1.35; color: #D3DEEC; max-width: 230px">out from home while it watches (682 km)</dt><dd style="margin: 0; font-size: 58px; line-height: 1; font-stretch: 75%; font-weight: 600; color: #FFFFFF; white-space: nowrap">368 NM</dd></div><div style="display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 4px"><dt style="font-size: 17px; line-height: 1.35; color: #D3DEEC; max-width: 230px">named, and all of them open to see</dt><dd style="margin: 0; font-size: 58px; line-height: 1; font-stretch: 75%; font-weight: 600; color: #FFFFFF; white-space: nowrap">78 parts</dd></div></dl></div>
+<div role="group" aria-label="Version" style="display: flex; gap: 4px; padding: 5px; border-radius: 9px; background: rgba(7,18,37,0.82)"><button type="button" data-a="pickCabin" aria-pressed="true" data-p="cabin" style="min-height: 48px; padding: 0 clamp(16px, 1.6vw, 22px); border: 0; border-radius: 5px; font: 600 17px Archivo, sans-serif; cursor: pointer; background: transparent; color: #FFFFFF">Electric</button><button type="button" data-a="pickExt" aria-pressed="false" data-p="ext" style="min-height: 48px; padding: 0 clamp(16px, 1.6vw, 22px); border: 0; border-radius: 5px; font: 600 17px Archivo, sans-serif; cursor: pointer; background: transparent; color: #FFFFFF">Extender</button><button type="button" data-a="pickSolo" aria-pressed="false" data-p="solo" style="min-height: 48px; padding: 0 clamp(16px, 1.6vw, 22px); border: 0; border-radius: 5px; font: 600 17px Archivo, sans-serif; cursor: pointer; background: transparent; color: #FFFFFF">Solo</button></div></div>
+</div></section>
+<section class="sec" style="padding: 92px clamp(20px, 5.6vw, 80px); background: #E9EDF2; color: #0B1B33; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: 44px 72px; align-items: center">
+<div style="display: flex; flex-direction: column; gap: 20px"><h2 style="margin: 0; font-size: clamp(34px, 3.9vw, 56px); line-height: 1.06; letter-spacing: -0.012em; text-wrap: balance; font-stretch: 125%; font-weight: 600">You would hear the crickets first</h2><p style="margin: 0; font-size: 20px; line-height: 1.5; text-wrap: pretty; color: #34455F">Every 10 dBA sounds about twice as loud. From 250 ft (76 m) below, a small helicopter is 34 to 40 dBA louder than <span style="white-space: nowrap">Tyto</span>. Nobody has flown ours, so it gets a range: 38 is the good end, and it most likely lands between 37 and 43. The helicopter and the Cessna are worked out from published noise tests, so treat them as close, not exact.</p></div>
+<div style="display: flex; flex-direction: column; gap: 22px"><div class="snd" style="display: grid; grid-template-columns: minmax(150px, 230px) 1fr; align-items: center; gap: 20px"><span style="font-size: 18px; line-height: 1.3; font-weight: 600">Tyto, quiet cruise</span><div style="display: flex; align-items: center; gap: 14px"><div style="position: relative; flex: none; width: 17.3%; height: 26px"><div style="width: 61.5%; height: 26px; border-radius: 0 4px 4px 0; background: #C9821F"></div><div style="position: absolute; left: 53.8%; right: 0; top: 5px; height: 16px; box-sizing: border-box; border-left: 2px solid #0B1B33; border-right: 2px solid #0B1B33"><div style="margin-top: 7px; height: 2px; background: #0B1B33"></div></div></div><span style="font-size: 34px; line-height: 1; white-space: nowrap; font-stretch: 75%; font-weight: 600">38 dBA</span><span style="font-size: 17px; line-height: 1.2; color: #34455F; white-space: nowrap">likely 37 to 43</span></div></div><div class="snd" style="display: grid; grid-template-columns: minmax(150px, 230px) 1fr; align-items: center; gap: 20px"><span style="font-size: 18px; line-height: 1.3; font-weight: 600">Robinson R44</span><div style="display: flex; align-items: center; gap: 14px"><div style="width: 62.7%; height: 26px; border-radius: 0 4px 4px 0; background: #4A607F"></div><span style="font-size: 34px; line-height: 1; white-space: nowrap; font-stretch: 75%; font-weight: 600">77 dBA</span></div></div><div class="snd" style="display: grid; grid-template-columns: minmax(150px, 230px) 1fr; align-items: center; gap: 20px"><span style="font-size: 18px; line-height: 1.3; font-weight: 600">Cessna 172</span><div style="display: flex; align-items: center; gap: 14px"><div style="width: 72.0%; height: 26px; border-radius: 0 4px 4px 0; background: #4A607F"></div><span style="font-size: 34px; line-height: 1; white-space: nowrap; font-stretch: 75%; font-weight: 600">84 dBA</span></div></div><p style="margin: 0; font-size: 16px; line-height: 1.45; color: #34455F">Bars start at 30 dBA, about the sound of a whisper. The thin line on ours is the likely range.</p><div class="hear"><p class="q">Play the Cessna and set your volume so it sounds loud. Then play Tyto without touching it.</p><div><button type="button" data-h="cessna" aria-pressed="false"><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1v14l12-7z"/></svg>Cessna 172</button><button type="button" data-h="r44" aria-pressed="false"><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1v14l12-7z"/></svg>Robinson R44</button><button type="button" data-h="tyto" aria-pressed="false"><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1v14l12-7z"/></svg>Tyto</button><button type="button" data-h="up" aria-pressed="false"><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1v14l12-7z"/></svg>Tyto, turned up 40 dB</button></div><p id="hs" aria-live="polite">These sounds are made from tones and noise, not recorded. Only the difference in loudness is to scale.</p></div></div>
+</section>
+<section style="position: relative; min-height: 760px; overflow: hidden; background: #3873D3; display: flex; flex-direction: column; justify-content: space-between; gap: 380px; padding: 56px clamp(20px, 5.6vw, 80px) 52px; box-sizing: border-box">
+<svg role="img" aria-label="Blue sky with Tyto overhead, its belly screen showing the same blue" viewBox="0 0 1400 880" preserveAspectRatio="xMidYMid slice" style="position: absolute; inset: 0; width: 100%; height: 100%"><image href="img/sky.webp" width="1400" height="880"></image><polygon points="658,262 253,272 278,318 424,307 512,493 718,486 780,615 830,622" fill="rgba(255,255,255,0.16)" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" style="opacity: var(--ol, 0)"></polygon></svg>
+<h2 style="position: relative; margin: 0; font-size: clamp(34px, 3.9vw, 56px); line-height: 1.06; letter-spacing: -0.012em; text-wrap: balance; font-stretch: 125%; font-weight: 600; max-width: 620px; margin-left: auto">There is an airplane in this picture</h2>
+<div style="position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px 48px"><button type="button" data-a="toggle" aria-pressed="false" data-p="shown" style="min-height: 52px; padding: 0 26px; border: 0; border-radius: 6px; background: #0B1B33; color: #FFFFFF; font: 650 18px Archivo, sans-serif; cursor: pointer">Show me</button><p style="margin: 0; max-width: 520px; font-size: 18px; line-height: 1.5; padding: 16px 20px; border-radius: 6px; background: #0B1B33">Cameras on its back feed a screen on its belly. Its lights and transponder stay on, and the hiding is only for closed test airspace.</p></div>
+</section>
+<section class="sec" style="padding: 92px clamp(20px, 5.6vw, 80px); background: #E9EDF2; color: #0B1B33; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: 44px 72px; align-items: center">
+<div style="display: flex; flex-direction: column; gap: 20px"><h2 style="margin: 0; font-size: clamp(34px, 3.9vw, 56px); line-height: 1.06; letter-spacing: -0.012em; text-wrap: balance; font-stretch: 125%; font-weight: 600">Keep the seats and go four times as far</h2><p style="margin: 0; font-size: 20px; line-height: 1.5; text-wrap: pretty; color: #34455F">Extender still carries four people. It swaps half the batteries for fuel and two small turbines that make electricity, and flies 636 NM (1,178 km) on one tank.</p><p style="margin: 0; font-size: 20px; line-height: 1.5; text-wrap: pretty; color: #34455F">The turbines sit out in the wing roots, past the fans. Their exhaust leaves over the back of the wing and passes no fuel, no batteries and no people. Switch them off and it flies on its batteries for 44 minutes.</p></div>
+<figure style="margin: 0; position: relative"><img loading="lazy" src="img/ext.webp" alt="Tyto Extender from above through glass skin: four people in the middle, batteries and fuel close beside them, and a generator in each wing root, out past the fans" style="display: block; width: 100%; aspect-ratio: 944 / 600; object-fit: cover; border-radius: 6px"><svg aria-hidden="true" viewBox="0 0 944 600" style="position: absolute; inset: 0; width: 100%; height: 100%"><g stroke="#FFFFFF" stroke-width="2" fill="none"><path d="M150 84L196 240"></path><path d="M130 512L190 376"></path><path d="M716 60L602 124"></path><path d="M806 142L610 226"></path></g><g fill="#F4B860"><circle cx="197" cy="244" r="6"></circle><circle cx="192" cy="372" r="6"></circle><circle cx="599" cy="126" r="6"></circle><circle cx="606" cy="228" r="6"></circle></g></svg><span style="position: absolute; left: 15.5%; top: 13%; transform: translate(-50%, -50%); padding: 5px 10px; border-radius: 5px; background: #071225; color: #FFFFFF; font-size: clamp(14px, 1.15vw, 16px); line-height: 1.2; font-weight: 600; white-space: nowrap">Generator</span><span style="position: absolute; left: 13%; top: 86%; transform: translate(-50%, -50%); padding: 5px 10px; border-radius: 5px; background: #071225; color: #FFFFFF; font-size: clamp(14px, 1.15vw, 16px); line-height: 1.2; font-weight: 600; white-space: nowrap">Exhaust</span><span style="position: absolute; left: 77%; top: 9%; transform: translate(-50%, -50%); padding: 5px 10px; border-radius: 5px; background: #071225; color: #FFFFFF; font-size: clamp(14px, 1.15vw, 16px); line-height: 1.2; font-weight: 600; white-space: nowrap">Batteries</span><span style="position: absolute; left: 86.5%; top: 22.5%; transform: translate(-50%, -50%); padding: 5px 10px; border-radius: 5px; background: #071225; color: #FFFFFF; font-size: clamp(14px, 1.15vw, 16px); line-height: 1.2; font-weight: 600; white-space: nowrap">Fuel</span></figure>
+</section>
+<section class="sec" style="padding: 92px clamp(20px, 5.6vw, 80px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: 44px 72px; align-items: center">
+<img loading="lazy" src="img/open.webp" alt="Tyto Solo seen through glass skin with its main parts named" style="display: block; width: 100%; aspect-ratio: 1180 / 750; object-fit: cover; border-radius: 6px">
+<div style="display: flex; flex-direction: column; gap: 20px"><h2 style="margin: 0; font-size: clamp(34px, 3.9vw, 56px); line-height: 1.06; letter-spacing: -0.012em; text-wrap: balance; font-stretch: 125%; font-weight: 600">Take out the seats and it stays up for 35 hours</h2><p style="margin: 0; font-size: 20px; line-height: 1.5; text-wrap: pretty; color: #C9D6E8">Solo trades the cabin for a fuel tank, two quiet generators, flight computers and a camera pod. It can watch a coast, relay a signal, drop supplies where no road goes, or carry a rescue kit to someone in the water. For the longest watches, outer wings that reach 73 ft (22.3 m) across bolt on at the fold. The pictures here show the standard ones.</p><div><a href="tyto/index.html" style="display: inline-flex; align-items: center; min-height: 52px; color: #FFFFFF; font-size: 18px; font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px">See everything inside</a></div></div>
+</section>
+</main>
+<footer style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 48px; padding: 36px clamp(20px, 5.6vw, 80px) 44px; background: #071225; color: #C9D6E8"><a href="index.html" aria-label="NX Cashio Aeronautics Lab, home" style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 44px; color: #FFFFFF; text-decoration: none; font-size: 18px; line-height: 1; font-stretch: 125%; font-weight: 600"><span>NX</span><svg aria-hidden="true" viewBox="6 10 336 58" style="height: 19px; width: auto; display: block"><path d="M59 28H30C16 28 8 36 8 47S16 66 30 66H59V57H31C22 57 18 54 18 47S22 37 31 37H59Z" fill="#FFFFFF" fill-rule="evenodd"></path><path d="M177 28H143C131 28 126 33 126 40S131 51 142 51H161C166 51 168 52 168 55S166 58 161 58H128V66H162C173 66 178 61 178 54S173 43 162 43H143C138 43 136 42 136 39S138 36 143 36H177Z" fill="#FFFFFF" fill-rule="evenodd"></path><path d="M189 12H199V32C203 29 208 28 215 28C229 28 235 35 235 47V66H225V47C225 40 221 37 214 37C204 37 199 41 199 48V66H189Z" fill="#FFFFFF" fill-rule="evenodd"></path><path d="M313 28C296 28 286 34 286 47S296 66 313 66S340 60 340 47S330 28 313 28ZM313 37C325 37 330 40 330 47S325 57 313 57S296 54 296 47S301 37 313 37Z" fill="#FFFFFF" fill-rule="evenodd"></path><path d="M88 12H100L126 66H115L109 53H79L73 66H62ZM94 23L83 44H105Z" fill="#FF5A6E" fill-rule="evenodd"></path><path d="M245 12H276V21H266V57H276V66H245V57H256V21H245Z" fill="#5C95FF"></path></svg><span>Aeronautics Lab</span></a><nav aria-label="Labs" style="display: flex; flex-wrap: wrap; gap: 4px 28px"><a href="helios/index.html" style="display: flex; align-items: center; min-height: 44px; color: #FFFFFF; font-size: 17px; text-decoration: none">Pegasus</a><a href="tyto/index.html" style="display: flex; align-items: center; min-height: 44px; color: #FFFFFF; font-size: 17px; text-decoration: none">Tyto</a><a href="orion/index.html" style="display: flex; align-items: center; min-height: 44px; color: #FFFFFF; font-size: 17px; text-decoration: none">Orion</a><a href="talos/index.html" style="display: flex; align-items: center; min-height: 44px; color: #FFFFFF; font-size: 17px; text-decoration: none">Talos</a><a href="chiron/index.html" style="display: flex; align-items: center; min-height: 44px; color: #FFFFFF; font-size: 17px; text-decoration: none">Chiron</a><a href="zephyr/index.html" style="display: flex; align-items: center; min-height: 44px; color: #FFFFFF; font-size: 17px; text-decoration: none">Zephyr</a></nav><p style="margin: 0; font-size: 16px; line-height: 1.5">Design studies by cAshIo AI. Estimates only. Not for building or flying.</p></footer>
+</div>
+<script>
+{
+// One pass overhead, made from tones and noise. No recordings. Peaks are set so each plays at its own loudness.
+function pass(kind,sr){
+  const T=6,n=T*sr|0,o=new Float32Array(n);let seed=7,p=0,q=0,l1=0,l2=0,l3=0,h1=0,b1=0,b2=0;const rnd=()=>(seed=seed*16807%2147483647)/1073741823.5-1;
+  const lp=f=>1-Math.exp(-2*Math.PI*f/sr);
+  for(let i=0;i<n;i++){
+    const t=i/sr-T/2,u=t/.95,r=Math.sqrt(1+u*u),dop=1-.075*u/r,near=1/r,w=rnd();let v=0;p+=dop/sr;
+    if(kind==='cessna'){const f=80;for(let k=1;k<=22;k++)v+=Math.sin(2*Math.PI*f*k*p+k*k*.7)*Math.pow(k,-.75)*(k%2?.8:1);v*=.16;l1+=(w-l1)*lp(900);l2+=(l1-l2)*lp(900);v+=l2*.9}
+    else if(kind==='r44'){const f=13.6,c=(f*p)%1,e=Math.exp(-c*9);l1+=(w-l1)*lp(1100);l2+=(l1-l2)*lp(700);v=e*(Math.sin(2*Math.PI*62*c/f)*.9+l2*2.6);for(let k=1;k<=9;k++)v+=Math.sin(2*Math.PI*84*k*p+k)*.1/Math.pow(k,.5);v+=l1*.22}
+    else{l1+=(w-l1)*lp(1500*dop);l2+=(l1-l2)*lp(1500);h1+=(l2-h1)*lp(160);v=(l2-h1)*1.6;v*=1+.12*Math.sin(2*Math.PI*.9*t);v+=(Math.sin(2*Math.PI*212*p)*.05+Math.sin(2*Math.PI*216*p)*.05)}
+    b1+=(v-b1)*lp(1200+7000*near*near);const g=Math.pow(near,1.25),fade=Math.min(1,i/sr/.5,(n-i)/sr/.6);o[i]=b1*g*fade;
+  }
+  return o;
+}
+// peak loudness: Cessna 84, R44 77, Tyto 38 dBA
+const GAIN={cessna:1.396,r44:.754,tyto:.0038,up:.38},B={},N={cessna:'Cessna 172, 84 dBA.',r44:'Robinson R44, 77 dBA.',tyto:'Tyto, 38 dBA. It is playing now. If you hear nothing, that is the point.',up:'Tyto, turned up 40 dB so you can hear what is there. This is not its real loudness.'};
+const bs=[...document.querySelectorAll('[data-h]')],say=document.getElementById('hs'),rest=say.textContent;let A=null,cur=null;
+const stop=()=>{if(cur){cur.onended=null;try{cur.stop()}catch(e){}cur=null}bs.forEach(b=>b.setAttribute('aria-pressed','false'))};
+bs.forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.h,on=b.getAttribute('aria-pressed')==='true';stop();if(on){say.textContent=rest;return}
+  try{A=A||new (window.AudioContext||window.webkitAudioContext)();A.resume()}catch(e){say.textContent='This browser cannot play the sounds.';return}
+  const q=k==='up'?'tyto':k;if(!B[q]){const d=pass(q,A.sampleRate);B[q]=A.createBuffer(1,d.length,A.sampleRate);B[q].copyToChannel(d,0)}
+  const s=A.createBufferSource(),g=A.createGain();s.buffer=B[q];g.gain.value=GAIN[k];s.connect(g);g.connect(A.destination);s.onended=()=>{cur=null;stop();say.textContent=rest};s.start();cur=s;b.setAttribute('aria-pressed','true');say.textContent=N[k]}));
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();say.textContent=rest}});
+}
+</script>
+<script>
+{
+const R=document.documentElement,S=[0.9,1,1.12,1.25],K='nxlab-text';
+let st={step:1,ver:'cabin',shown:false};
+const draw=()=>{
+  R.style.setProperty('--z',S[st.step]);R.style.setProperty('--ol',st.shown?1:0);
+  for(const e of document.querySelectorAll('[data-if]'))e.hidden=e.dataset.if!==st.ver;
+  for(const e of document.querySelectorAll('[data-p]'))e.setAttribute('aria-pressed',String(e.dataset.p===st.ver||(e.dataset.p==='shown'&&st.shown)));
+  for(const e of document.querySelectorAll('[data-a=toggle]'))e.textContent=st.shown?'Hide it again':'Show me';
+};
+const act={
+  smaller:()=>{st.step=Math.max(0,st.step-1);keep()},
+  larger:()=>{st.step=Math.min(3,st.step+1);keep()},
+  pickCabin:()=>st.ver='cabin',pickExt:()=>st.ver='ext',pickSolo:()=>st.ver='solo',
+  toggle:()=>st.shown=!st.shown};
+function keep(){try{localStorage.setItem(K,String(st.step))}catch(e){}}
+function start(d){
+  try{const v=+localStorage.getItem(K);if(v>=0&&v<4&&localStorage.getItem(K)!==null)st.step=v}catch(e){}
+  if(d&&typeof d.ver==='string')st.ver=d.ver;if(d&&typeof d.shown==='boolean')st.shown=d.shown;
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&act[b.dataset.a]){act[b.dataset.a]();draw()}});
+  draw();
+}
+window.claude?.hot?.snapshot?.(()=>({ver:st.ver,shown:st.shown}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+<script src="live.js"></script>
+<script src="load.js"></script>
+<script src="nav.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

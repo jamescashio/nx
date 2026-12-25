@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Aero-X2 Rev 6 regen hybrid</title>
+<meta name="claude:search" content="Interactive concept study of the Aero-X2, a four seat series hybrid aircraft with regen. A rotating 3D cutaway shows energy flowing through climb, cruise, regen descent, landing, charging and home power. Includes twelve clickable systems, a regen descent calculator, a range and fuel calculator, a Rev 5 to Rev 6 comparison and the full CAD sheet. Dark navy and gold aviation look.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@400;500;600;700&family=Saira+Semi+Condensed:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#071226;--deep:#040b19;--pan:#0d1e3d;--line:#25406f;--ink:#f1f5ff;--mut:#afbfdd;--gold:#f5c451;--grn:#4ade80;--org:#fb923c;--sky:#7dd3fc;--vio:#c4b5fd;font-size:17px}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 Saira,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Saira Semi Condensed",Saira,sans-serif;line-height:1.08;margin:0;text-wrap:balance}h2{font-size:clamp(1.8rem,4vw,2.6rem);font-weight:700}h3{font-size:1.2rem;font-weight:600}
+p{margin:0;max-width:68ch}a{color:var(--sky)}.w{max-width:1240px;margin:auto;padding:0 20px}section{padding:64px 0}.lead{color:var(--mut);margin:12px 0 28px}
+button{font:600 .95rem Saira,sans-serif;color:var(--ink);background:#122750;border:1px solid var(--line);border-radius:8px;min-height:44px;padding:6px 14px;cursor:pointer}button:hover{border-color:var(--gold)}button[aria-pressed=true]{background:var(--gold);color:#1a1300;border-color:var(--gold)}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}.num{font-variant-numeric:tabular-nums}.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{display:flex;gap:12px;align-items:center;padding:10px 20px;background:var(--deep);flex-wrap:wrap}header a{display:flex;gap:10px;align-items:center;color:var(--ink);text-decoration:none;font-weight:600}header .sp{flex:1}header button{padding:4px 12px}
+#hero{position:relative;padding:0;background:linear-gradient(#0b1f45,#31548c 70%,#c99a52)}
+#stage{position:relative;height:min(78vh,820px);min-height:480px;overflow:hidden}#stage canvas{position:absolute;inset:0;display:block;width:100%!important;height:100%!important}
+#title{position:absolute;left:20px;top:18px;max-width:min(520px,62%);pointer-events:none;text-shadow:0 2px 14px #04102b;transition:opacity .4s}h1{font-size:clamp(1.9rem,4.4vw,3.1rem);font-weight:700}#title p{margin-top:8px;max-width:42ch}
+#tag{position:absolute;left:0;top:0;pointer-events:none;background:#04102be6;border:1px solid var(--gold);border-radius:6px;padding:3px 10px;font-weight:600;font-size:.9rem;white-space:nowrap;display:none}
+#cam{position:absolute;right:14px;top:14px;display:flex;flex-direction:column;gap:8px;width:118px}#cam div{display:flex;gap:8px}#cam div button{flex:1;padding:0;font-size:1.3rem}#cam button:not([aria-pressed=true]){background:#0b1b3ae0}
+#xr{position:absolute;right:14px;bottom:14px;background:#04102bd9;border-radius:8px;padding:8px 14px;width:210px;font-size:.9rem}
+input[type=range]{width:100%;height:32px;accent-color:var(--gold);margin:0;font-size:16px;cursor:pointer}
+#modes{display:flex;gap:8px;overflow-x:auto;padding:12px 20px;background:var(--deep)}#modes button{flex:1 0 auto}
+#read{display:grid;grid-template-columns:1.25fr 1fr 1.35fr;gap:28px;padding:22px 20px 30px;max-width:1240px;margin:auto}#read h3{font-size:1.5rem;margin-bottom:8px}#read p{color:var(--mut)}
+.dials{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dials svg{width:100%;display:block}.needle{transition:transform .9s cubic-bezier(.3,1.3,.5,1)}
+.pw{display:grid;grid-template-columns:6.2rem 1fr 5.4rem;gap:10px;align-items:center;margin:9px 0}.pw b{text-align:right}.trk{height:18px;background:#142a55;border-radius:4px;position:relative;overflow:hidden}.trk i{position:absolute;top:0;bottom:0;transition:all .7s;background:var(--gold)}.trk::after{content:"";position:absolute;left:40%;top:0;bottom:0;width:2px;background:#fff8}
+@media(max-width:520px){header{flex-wrap:nowrap;padding:8px 12px;font-size:.85rem;gap:6px}header button{padding:4px 9px;font-size:.85rem}#fs{white-space:nowrap}}@media(max-width:860px){#read{grid-template-columns:1fr}#title{max-width:64%}#title p{display:none}#stage{height:64vh;min-height:420px}#xr{width:160px}#cam{width:96px}#cam>button{font-size:.8rem;padding:4px}.dials{max-width:400px}}
+</style>
+<header><a href="https://cashio.us"><svg width="34" height="26" viewBox="0 0 26 22" fill="none" stroke="#f5c451" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M0 12 13 2l13 10-13 6zM13 2v16"/></svg>cAshIo AI | NX Works</a><span class="sp"></span><a href="../index.html#past" style="color:inherit;margin-right:.8rem">Back to Pegasus</a><button id="snd" aria-pressed="false">Sound</button><span id="fs"><button id="fm" aria-label="Smaller text">A−</button> <button id="fp" aria-label="Larger text">A+</button></span></header>
+<div id="hero"><div id="stage"><div id="title"><h1>Aero-X2 Rev&nbsp;6: five ways to get energy back</h1><p>Four seats, 1,000 lb (454 kg) useful load, and regen on the props, wheels, exhaust, waste heat and sunlight.</p></div><div id="tag"></div>
+<div id="cam"><div><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button></div><button id="home">Whole aircraft</button><button id="spin" aria-pressed="true">Turntable</button></div>
+<label id="xr">See through skin<input type="range" id="skin" min="0" max="100" value="50"></label></div>
+<nav id="modes" aria-label="Flight phase"></nav>
+<div style="background:#0a1834"><div id="read" aria-live="polite"><div><h3 id="mt"></h3><p id="md"></p></div><div class="dials"><svg viewBox="0 0 200 178" id="d0" role="img" aria-label="Airspeed"></svg><svg viewBox="0 0 200 178" id="d1" role="img" aria-label="Altitude"></svg></div><div id="pw"></div></div></div></div>
+
+<style>#sys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}#sys button{display:grid;grid-template-columns:46px 1fr;gap:4px 14px;text-align:left;padding:18px;align-content:start;background:var(--pan);font-weight:400;border-radius:10px}#sys button[aria-pressed=true]{background:#1b3568;color:var(--ink);box-shadow:inset 0 0 0 2px var(--gold)}#sys svg{width:46px;height:46px;grid-row:span 2}#sys h3{align-self:center}#sys .s{font-size:.88rem;color:var(--mut)}#sys p{grid-column:1/-1;margin-top:6px;font-size:.97rem}</style>
+<section style="background:#0a1834"><div class="w"><h2>Twelve systems, each one clickable on the model</h2><p class="lead">Tap a card and the camera flies to the part. Status: 🟢 flying or on the road today, 🟡 exists but needs aircraft development, 🔴 unproven at this size.</p><div id="sys"></div></div></section>
+
+<style>.tool{display:grid;grid-template-columns:300px 1fr;gap:32px}.ctl label{display:block;margin-bottom:18px;font-weight:500}.ctl output{float:right;color:var(--gold);font-weight:700}.tool svg{width:100%;display:block}.big{font:700 clamp(2.6rem,7vw,4.2rem)/1 "Saira Semi Condensed",sans-serif;color:var(--grn)}.bar{display:grid;grid-template-columns:11.5rem 1fr;gap:12px;align-items:center;margin:8px 0}.bar span:last-child{display:flex;align-items:center;gap:8px;font-weight:600;white-space:nowrap}.bar i{display:block;height:24px;border-radius:4px;flex:none;transition:width .3s}.vd{background:#12301f;border-radius:10px;padding:16px 18px;margin-top:18px;max-width:none}.ck{display:flex!important;gap:10px;align-items:center;min-height:44px}.ck input{width:22px;height:22px;accent-color:var(--gold)}@media(max-width:860px){.tool{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:7rem minmax(0,1fr);font-size:.9rem}}</style>
+<section><div class="w"><h2>Prop regen pays only when you must come down steeply</h2><p class="lead">She glides 24 feet forward for every foot down, so a normal 3° path returns only about 3 kWh. Steepen it and the props become speed brakes that charge the pack.</p>
+<div class="tool"><div class="ctl"><label for="ra">Start altitude<output id="rao"></output><input type="range" id="ra" min="5000" max="25000" step="1000" value="25000"></label><label for="rg">Descent angle<output id="rgo"></output><input type="range" id="rg" min="2.5" max="9" step=".5" value="5"></label><label for="rv">Speed, equivalent<output id="rvo"></output><input type="range" id="rv" min="100" max="200" step="5" value="130"></label><div class="big num" id="rk"></div><p id="rk2"></p></div>
+<div><svg id="rc" role="img" aria-label="Descent profile"></svg><div id="rb"></div><p class="vd" id="rvd"></p></div></div></div></section>
+
+<section style="background:#0a1834"><div class="w"><h2>1,350 NM is possible, at 156 knots and with 675 lb of fuel</h2><p class="lead">Fuel and people share the same 1,000 lb. Trade them here. Every point keeps a 45 minute reserve and cruises at FL250.</p>
+<div class="tool"><div class="ctl"><label for="fu">Fuel<output id="fuo"></output><input type="range" id="fu" min="0" max="900" step="25" value="400"></label><label for="tv">Cruise speed<output id="tvo"></output><input type="range" id="tv" min="156" max="271" step="5" value="201"></label><label class="ck" for="rec"><input type="checkbox" id="rec">Exhaust recuperator (20% less fuel burn, 90 lb heavier)</label><div class="big num" id="rn" style="color:var(--gold)"></div><p id="rn2"></p></div><div><svg id="rr" role="img" aria-label="Range against speed"></svg></div></div></div></section>
+
+<style>table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:13px 12px 13px 0;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:500}td:nth-child(2){color:var(--mut)}td:nth-child(3){color:var(--gold);font-weight:600}@media(max-width:700px){thead{display:none}tr{display:grid;padding:12px 0;border-bottom:1px solid var(--line)}td{border:0;padding:2px 0}td:first-child{font-weight:700}td:nth-child(2)::before{content:"Rev 5: "}td:nth-child(3)::before{content:"Rev 6: "}}</style>
+<section><div class="w"><h2>What I had to correct from Rev 5</h2><p class="lead">The old sheet's numbers did not close. These do, under the assumptions listed below.</p><table><thead><tr><th>Item</th><th>Rev 5</th><th>Rev 6</th><th>Why</th></tr></thead><tbody>
+<tr><td>Max takeoff weight</td><td>3,350 lb (1,520 kg)</td><td>5,100 lb (2,313 kg)</td><td>At the Cybertruck pack's 170 Wh/kg, 110 kWh weighs 1,427 lb (647 kg). Rev 5 left 923 lb for the entire rest of the aircraft.</td></tr>
+<tr><td>Speed with range</td><td>315 KTAS and 1,350 NM together</td><td>271 KTAS sustained, 315 KTAS dash for about 38 min</td><td>315 KTAS needs about 417 kW. The turbine makes 280 kW, so the pack covers the gap until it runs down.</td></tr>
+<tr><td>Range on 200 lb (91 kg) of fuel</td><td>1,350 NM (2,500 km)</td><td>438 NM (812 km) at 156 KTAS</td><td>Small turbines burn about 0.6 lb per horsepower hour.</td></tr>
+<tr><td>Battery only range</td><td>220 NM (407 km)</td><td>170 NM (315 km)</td><td>Heavier aircraft. The turbine holds the 45 minute reserve in fuel, so the pack can be used fully.</td></tr>
+<tr><td>Turbine weight</td><td>135 lb (61 kg)</td><td>360 lb (163 kg) with generator</td><td>A 280 kW core loses power with altitude. A 650 shp class core, 248 lb, is flat rated so it still makes 280 kW at FL250.</td></tr>
+<tr><td>Peak power</td><td>1,200 kW</td><td>840 kW (1,126 hp)</td><td>Pack scaled from the Cyberbeast, 630 kW from 123 kWh, plus the turbine.</td></tr>
+<tr><td>Regen</td><td>None</td><td>Five paths</td><td>Props, wheels, exhaust, waste heat, solar skin.</td></tr></tbody></table></div></section>
+
+<style>#sh{background:#040b19;border:1px solid var(--line);border-radius:10px;max-height:86vh;overflow:auto}#sh img{display:block;width:100%;max-width:none}</style>
+<section style="background:var(--deep)"><div class="w"><div style="display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-bottom:18px"><h2 style="flex:1 1 300px">Full CAD sheet, Rev 6</h2><button data-z="1">Fit</button><button data-z="1.8">180%</button><button data-z="3">300%</button></div><div id="sh" tabindex="0"><img src="aero-x2-rev6.svg" alt="Aero-X2 Rev 6 isometric cutaway sheet with fifteen numbered callouts, regen energy detail, energy lever detail and title block"></div></div></section>
+
+<style>.two{display:grid;grid-template-columns:1fr 1fr;gap:40px}.two ul{padding-left:1.1em;margin:14px 0 0}.two li{margin:9px 0}@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}</style>
+<section><div class="w two"><div><h2>Assumptions</h2><ul>
+<li>Wing 151 sq ft (14.0 m²), aspect ratio 16.5, zero lift drag 0.019, span efficiency 0.85. That gives the 24:1 glide.</li>
+<li>Prop 85% and drive 93% efficient in thrust. Regen returns 54% of the surplus descent power: prop 60%, motor and charging 90%.</li>
+<li>Turbine fuel burn 0.60 lb per shaft horsepower hour, generator 95%. The 280 kW at FL250 rating is an estimate.</li>
+<li>Landing at 68 knots (126 km/h) holds 0.39 kWh of motion. Wheel regen returns 45%.</li>
+<li>Weights other than the pack and turbine core are estimates: structure 1,250 lb, motors 320, gear 190, props 120, fuel system 40, everything else 393.</li>
+<li>Still open: flutter on the tip motors, pack fire containment, certification of any automotive part. This is a concept, not a design for construction.</li></ul></div>
+<div><h2>Sources</h2><ul>
+<li><a href="https://community.cadence.com/cadence_blogs_8/b/cfd/posts/pipistrel-reduces-energy-consumption-of-electrical-aircraft-through-propeller-optimization">Cadence on the Pipistrel recuperation prop</a></li>
+<li><a href="https://repository.tudelft.nl/record/uuid:692d9915-7aca-4094-8065-b336db3e1f91">TU Delft: aircraft design with regenerative mode</a></li>
+<li><a href="https://repository.tudelft.nl/record/uuid:db568b87-d19d-4774-90cc-49071f210b52">TU Delft: wingtip props while harvesting</a></li>
+<li><a href="https://research.tudelft.nl/en/publications/wingtip-mounted-propellers-aerodynamic-analysis-of-interaction-ef/">TU Delft: wingtip prop drag reduction</a></li>
+<li><a href="https://insideevs.com/news/724981/tesla-cybertruck-battery-passport-4680cell/">InsideEVs: Cybertruck battery passport</a></li>
+<li><a href="https://evkx.net/models/tesla/cybertruck/cybertruck_cyberbeast/">EVKX: Cyberbeast power and pack</a></li>
+<li><a href="https://docs.marketpath.com/415fcc1e-33b0-41f6-ba6b-55d1178dfa87/document/075068c4-e652-4629-812b-da3a45e333b2/vcomb_1942_m250turboshaft_factsheet_2016_v01.pdf">Rolls-Royce M250 fact sheet</a> and <a href="https://engineering.purdue.edu/~propulsi/propulsion/jets/tprops/model250.html">Purdue M250 data</a></li>
+<li><a href="https://insideevs.com/news/513388/tesla-models-plaid-drive-unit/">InsideEVs: Plaid carbon sleeved motors</a></li>
+<li><a href="https://insideevs.com/news/452464/tesla-model-y-heat-pump-system-details/">InsideEVs: Tesla heat pump modes</a></li>
+<li><a href="https://www.techradar.com/vehicle-tech/love-it-or-hate-it-the-cybertrucks-tech-is-a-game-changer">TechRadar: Cybertruck 48 V, by wire and Powershare</a></li>
+<li><a href="https://insideevs.com/news/774097/tesla-starts-rolling-out-500-kw-superchargers">InsideEVs: 500 kW Superchargers</a></li>
+<li><a href="https://hardware.slashdot.org/story/26/06/13/0654225/worlds-first-crewed-solid-state-flight-electrifies-aviations-future">Helios Horizon solar and regen flight</a></li></ul></div></div></section>
+<footer style="background:var(--deep);padding:26px 20px"><div class="w" style="color:var(--mut)"><a href="https://cashio.us">cAshIo AI</a> | NX Works. Tesla inspired concept study. Not a Tesla product, and not affiliated with or endorsed by Tesla. Tesla names belong to their owner.</div></footer>
+<script src="app.js"></script><script type="importmap">{"imports":{"three":"../../talos/three.module.min.js","three/addons/controls/OrbitControls.js":"./addons.js","three/addons/geometries/RoundedBoxGeometry.js":"./addons.js","three/addons/utils/BufferGeometryUtils.js":"./addons.js","three/addons/environments/RoomEnvironment.js":"./addons.js"}}</script><script type="module" src="model.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else{e.value=b;for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))}})})</script>
+</body></html>

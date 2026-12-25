@@ -1,0 +1,52 @@
+// What the two pilots wear: shoulder boards, a shirt collar with points, a tie knot, and a light headset with a boom microphone. All in the seated person's frame: +x ahead, +y up, metres.
+import { THREE } from './kit.js';
+import { onHair } from './hair.js';
+const V = (x, y, z) => new THREE.Vector3(x, y, z), cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, ss = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t;
+const spline = pts => { const c = new THREE.CatmullRomCurve3(pts.map(p => V(...p)), false, 'centripetal'); return t => c.getPoint(cl(t)); };
+// everything goes into one mesh in the format the people are drawn with: point, normal, color, and [kind of cloth, finish, shade, whose]
+class Sew {
+  constructor(who) { this.ph = 1.7 + who * 2.63; this.P = []; this.N = []; this.C = []; this.T = []; this.I = []; }
+  // a grid f(u, v). out: a point the surface faces away from, or a function that gives the outward direction
+  grid(f, m, n, color, tag, fin, out, o = {}) {
+    const p = [], q = new THREE.Color(color), b = this.P.length / 3, W = n + 1; for (let i = 0; i <= m; i++) for (let j = 0; j <= n; j++) p.push(f(i / m, j / n)); const at = (i, j) => p[cl(i, 0, m) * W + (o.wrap ? (j + n) % n : cl(j, 0, n))]; let flip = 0; const nor = [];
+    for (let i = 0; i <= m; i++) for (let j = 0; j <= n; j++) { const c = p[i * W + j], a = at(i + 1, j).clone().sub(at(i - 1, j)), e = at(i, j + 1).clone().sub(at(i, j - 1)), k = a.cross(e); if (k.lengthSq() < 4e-12) k.copy(c).sub(out.isVector3 ? out : V(0, 0, 0)); k.normalize(); const w = out.isVector3 ? c.clone().sub(out) : out(c, i / m, j / n); flip += k.dot(w); nor.push(k); }
+    const s = flip < 0 ? -1 : 1; p.forEach((c, i) => { const k = nor[i]; this.P.push(c.x, c.y, c.z); this.N.push(k.x * s, k.y * s, k.z * s); this.C.push(q.r, q.g, q.b); this.T.push(tag, fin, 1, this.ph); });
+    for (let i = 0; i < m; i++) for (let j = 0; j < n; j++) { const a = b + i * W + j, t = [[a, a + W, a + 1], [a + 1, a + W, a + W + 1]]; for (const [x, y, z] of t) { s > 0 ? this.I.push(x, y, z) : this.I.push(x, z, y); if (o.two) s > 0 ? this.I.push(x, z, y) : this.I.push(x, y, z); } } return this; }
+  tube(pts, r, color, tag, fin, m = 24, n = 10) { const c = new THREE.CatmullRomCurve3(pts.map(p => V(...p)), false, 'centripetal'), F = c.computeFrenetFrames(m, false); return this.grid((u, v) => { const i = Math.round(u * m), R = typeof r === 'function' ? r(u) : r, a = v * Math.PI * 2; return c.getPointAt(u).addScaledVector(F.normals[i], Math.cos(a) * R).addScaledVector(F.binormals[i], Math.sin(a) * R); }, m, n, color, tag, fin, (p, u) => p.clone().sub(c.getPointAt(u)), { wrap: 1 }); }
+  // a turned part. axis z, profile [radius, along]
+  turn(prof, c, s, color, tag, fin, n = 28) { const f = i => prof[Math.round(i * (prof.length - 1))]; return this.grid((u, v) => { const [r, z] = f(u), a = v * Math.PI * 2; return V(c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r * 1.12, c[2] + z * s); }, prof.length - 1, n, color, tag, fin, V(c[0], c[1], c[2] + (prof[0][1] + prof[prof.length - 1][1]) / 2 * s), { wrap: 1 }); }
+  geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.C, 3)); g.setAttribute('aTg', new THREE.Float32BufferAttribute(this.T, 4)); g.setIndex(this.I); return g; }
+}
+const BLACK = 0x12151b, GOLD = 0xd8a63c, STEEL = 0xaab2bd, PLUM = 0x1c2026;
+export function pilotWear(who) {
+  const S = new Sew(who), bars = who === 0 ? 4 : 3;
+  // ---------- shoulder boards: four gold bars for the captain in the left seat, three for the first officer ----------
+  const top = spline([[0, .6082, .082], [0, .6012, .104], [0, .5952, .125], [0, .5895, .146], [0, .5852, .166], [0, .5818, .186]]);
+  for (const sd of [1, -1]) {
+    const hw = t => .0232 * Math.sqrt(1 - ss(.16, 0, t) ** 2 * .92), pt = (t, v, h) => { const p = top(t), w = hw(t), e = Math.abs(v); return V(-.187 + v * w, p.y + .0022 + h - .0026 * v * v - .0016 * e ** 6, p.z * sd); };
+    S.grid((u, v) => { const a = v * 2 - 1; return pt(u, a, .0032); }, 26, 10, BLACK, 4, .2, () => V(0, 1, 0)); S.grid((u, v) => pt(u, 1, mix(.0032, -.004, v)), 26, 1, BLACK, 4, .2, () => V(1, 0, 0)); S.grid((u, v) => pt(u, -1, mix(.0032, -.004, v)), 26, 1, BLACK, 4, .2, () => V(-1, 0, 0)); S.grid((u, v) => pt(1, u * 2 - 1, mix(.0032, -.004, v)), 10, 1, BLACK, 4, .2, () => V(0, 0, sd));
+    for (let i = 0; i < bars; i++) { const t0 = .90 - i * .125, w = .031; S.grid((u, v) => pt(t0 - w + 2 * w * v, (u * 2 - 1) * .995, .0032 + .0017 * Math.sin(Math.PI * v) ** .5), 12, 6, GOLD, 12, 0, () => V(0, 1, 0)); }
+    S.grid((u, v) => { const a = v * Math.PI * 2, r = .0052 * Math.sin(u * Math.PI / 2), p = pt(.13, 0, .0032 + .0028 * Math.cos(u * Math.PI / 2)); return V(p.x + Math.cos(a) * r, p.y, p.z + Math.sin(a) * r); }, 6, 16, GOLD, 12, 0, () => V(0, 1, 0), { wrap: 1 });
+  }
+  // ---------- the collar: a folded leaf from one point round the neck to the other ----------
+  const fold = spline([[-.1245, .6075, .0125], [-.1285, .6135, .030], [-.138, .6190, .046], [-.157, .6245, .0590], [-.186, .6280, .0660], [-.220, .6330, .0590], [-.246, .6370, .0420], [-.2585, .6385, .0200], [-.262, .6385, 0]]), leaf = spline([[-.1005, .5700, .0360], [-.1090, .5790, .0530], [-.1220, .5890, .0660], [-.1440, .5985, .0780], [-.186, .6035, .0868], [-.226, .6050, .0800], [-.262, .6050, .0580], [-.283, .6045, .0300], [-.2895, .6045, 0]]);
+  for (const sd of [1, -1]) {
+    const f = (u, v, off) => { const a = fold(u), b = leaf(u), p = a.clone().lerp(b, v), o = V(p.x + .19, 0, p.z).normalize(); p.y += .0032 * Math.sin(Math.PI * v) - .0010; p.addScaledVector(o, .0045 * Math.sin(Math.PI * Math.min(1, v * 1.25)) + off); p.y += off * .8; return V(p.x, p.y, p.z * sd); };
+    S.grid((u, v) => f(u, v, .0028), 40, 8, 0xe9ebee, 3, .8, p => V(p.x + .19, .05, p.z)); S.grid((u, v) => f(u, 1, mix(.0028, -.0004, v)), 40, 1, 0xe9ebee, 3, .8, p => V(p.x + .19, -.05, p.z)); S.grid((u, v) => f(0, u, mix(.0028, -.0004, v)), 8, 1, 0xe9ebee, 3, .8, () => V(.3, 0, -sd));
+    S.grid((u, v) => { const a = f(u, 0, .0028), o = V(-.19 - a.x, 0, -a.z).normalize(); return a.addScaledVector(o, .0045 * v).setY(a.y - .016 * v * v); }, 40, 3, 0xe9ebee, 3, .8, p => V(-.19 - p.x, .02, -p.z));   // inside, down to the neck
+    S.grid((u, v) => f(u, .93, .0031).lerp(f(u, .945, .0031), v), 40, 1, 0xc9ced6, 3, .8, p => V(p.x + .19, .05, p.z));   // the row of stitches near the edge
+  }
+  // ---------- the knot: wide at the collar, narrow where the tie comes out ----------
+  const kn = spline([[-.1275, .6050, 0], [-.1175, .5965, 0], [-.1080, .5830, 0], [-.0985, .5685, 0], [-.0925, .5575, 0]]), kw = u => mix(.0205, .0118, ss(0, .95, u)) * (1 - .25 * ss(.12, 0, u)), kd = u => .0085 + .0030 * Math.sin(Math.PI * cl(u * .9 + .05));
+  S.grid((u, v) => { const p = kn(u), a = v * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), e = .72, w = Math.sign(s) * Math.abs(s) ** e * kw(u), d = Math.sign(c) * Math.abs(c) ** e * kd(u) - .0009 * Math.exp(-1 * ((s * kw(u) - .003) / .0022) ** 2) * ss(.45, 1, u) * (c > 0 ? 1.6 : 0); return V(p.x + d * .80, p.y + d * .58, w); }, 14, 28, 0x141a28, 9, .8, p => V(p.x + .1085, p.y - .583, p.z * 1.5), { wrap: 1 });
+  // ---------- the headset: a slim band over the hair, a cup on each ear ----------
+  const EAR = [-.1835, .7985], band = a => { const q = onHair(who, [-.03, Math.cos(a), Math.sin(a)], .0035); return { p: V(...q.p), n: V(...q.n) }; }, A1 = 1.36;
+  S.grid((u, v) => { const { p, n } = band((u * 2 - 1) * A1), a = v * Math.PI * 2; return p.addScaledVector(n, Math.sin(a) * .0028 + .0010).add(V(Math.sign(Math.cos(a)) * Math.abs(Math.cos(a)) ** .6 * .0075, 0, 0)); }, 60, 14, PLUM, 5, .9, V(-.18, .83, 0), { wrap: 1 });
+  S.grid((u, v) => { const { p, n } = band((u * 2 - 1) * .62), a = v * Math.PI * 2, k = ss(0, .14, Math.min(u, 1 - u)); return p.addScaledVector(n, Math.sin(a) * .0046 * k - .0006).add(V(Math.sign(Math.cos(a)) * Math.abs(Math.cos(a)) ** .6 * .0102 * (.7 + .3 * k), 0, 0)); }, 40, 14, 0x23272e, 5, .5, V(-.18, .83, 0), { wrap: 1 });
+  for (const sd of [1, -1]) { const e = band(A1 * sd).p, c = [EAR[0], EAR[1], .0855 * sd];
+    S.turn([[.0215, -.004], [.0285, -.002], [.0312, .003], [.0305, .0085], [.0270, .0105]], c, sd, 0x23272e, 5, .5); S.turn([[.0270, .0100], [.0288, .0118], [.0290, .0190], [.0262, .0232], [.0190, .0252], [.0184, .0246], [.0120, .0250], [.0001, .0252]], c, sd, PLUM, 5, .9); S.turn([[.0188, .0247], [.0196, .0256], [.0210, .0252]], c, sd, STEEL, 12, 0);
+    S.tube([[e.x, e.y + .004, e.z], [(e.x + c[0]) / 2, (e.y + c[1] + .034) / 2, e.z + .0065 * sd], [c[0], c[1] + .030, c[2] + .0165 * sd], [c[0], c[1] + .013, c[2] + .0195 * sd]], .0026, STEEL, 12, 0, 16, 8); }
+  return S.geo();
+}
+// the microphone, on its own so it can swing up beside the headband, clear of the face, when an oxygen mask goes on. Two shapes: halfway and stowed
+export function boom(who) { const S = new Sew(who), s = 1; S.turn([[.0001, .0325], [.0062, .0322], [.0075, .0300], [.0075, .0240]], [-.1780, .7850, .0855], s, PLUM, 5, .9, 20); S.tube([[-.1760, .7840, .1140], [-.150, .7660, .1100], [-.118, .7420, .0960], [-.0880, .7230, .0720], [-.0655, .7140, .0440]], .0019, PLUM, 5, .9, 28, 8); S.grid((u, v) => { const a = u * Math.PI, b = v * Math.PI * 2; return V(-.0625 + Math.sin(a) * Math.cos(b) * .0072, .7133 + Math.sin(a) * Math.sin(b) * .0072, .0385 - Math.cos(a) * .0105); }, 12, 18, 0x17191d, 5, .5, V(-.0625, .7133, .0385), { wrap: 1 }); const g = S.geo(), p = g.attributes.position, n = g.attributes.normal, P = [-.1770, .7845], L = [[0, .1140], [.033, .1100], [.073, .0960], [.108, .0720], [.132, .0440], [.140, .0385]], mid = r => { let k = 0; while (k < L.length - 2 && L[k + 1][0] < r) k++; return mix(L[k][1], L[k + 1][1], cl((r - L[k][0]) / (L[k + 1][0] - L[k][0]))); }, up = A => { const c = Math.cos(A), q = Math.sin(A), o = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { const x = p.getX(i) - P[0], y = p.getY(i) - P[1], r = Math.hypot(x, y), z = p.getZ(i); o[i * 3] = P[0] + x * c - y * q; o[i * 3 + 1] = P[1] + x * q + y * c; o[i * 3 + 2] = r > .012 ? z + .1135 - mid(r) : z; } return new THREE.BufferAttribute(o, 3); }; g.morphAttributes.position = [up(.95), up(1.92)]; return g; }

@@ -1,0 +1,7 @@
+// Where each recorded sound sits in its file: [start, length] in seconds. Made with ElevenLabs sound effects and music.
+export const HIT = {"doorO": [0.1, 2.245], "doorC": [2.495, 1.519], "hatchO": [4.164, 1.162], "hatchC": [5.477, 0.339], "gearD": [5.965, 3.257], "gearU": [9.372, 3.332], "kneel": [12.854, 2.365], "mask": [15.369, 1.13], "burst": [16.649, 3.018], "horn": [19.817, 2.102], "ratO": [22.069, 1.626], "ext": [23.845, 3.0], "ice": [26.995, 2.043], "plug": [29.188, 0.93], "bag": [30.267, 0.576], "cover": [30.994, 1.209], "steps": [32.352, 4.486], "chuteR": [36.988, 1.104], "chuteO": [38.242, 0.898], "dog": [39.29, 2.535], "tire": [41.976, 1.504], "reverse": [43.629, 4.713], "swoosh": [48.493, 1.32], "impact": [49.963, 2.146], "down": [52.259, 3.48], "raft": [55.889, 2.463], "zap": [58.502, 1.338]};
+export const LOOP = {"servo": [0.1, 3.3], "screw": [3.9, 3.3], "breath": [7.7, 7.3], "dive": [15.5, 6.3], "ratL": [22.3, 5.3], "charge": [28.1, 5.3], "vent": [33.9, 5.3], "liquid": [39.7, 5.3], "shake": [45.5, 4.3]};
+// Music: each file holds its loop with a quarter second of itself before and after, so the join is never heard. Value: length of the loop.
+export const TRACK = {"theme": 73.84296, "cabin": 93.32202, "safety": 73.84483, "flying": 68.57744};
+// Whole songs made with Suno. Each starts and ends softly by itself, so it simply plays again. Value: title, length.
+export const SONG = {"theme": ["Rêve Analog", 240.02], "cabin": ["Stargazing at Night", 208.44], "safety": ["Contrôle Espéré", 205.03], "flying": ["Open Sky Arpeggio", 204.02]};

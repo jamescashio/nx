@@ -620,7 +620,7 @@ NXL.boot('tyto', 'data:image/webp;base64,UklGRvxFAABXRUJQVlA4WAoAAAAQAAAAzQAABwI
 </section>
 <footer><span class="lock" role="img" aria-label="cAshIo AI"><svg class="wm" aria-hidden="true"><use href="#wm"/></svg><em aria-hidden="true">AI</em></span><span class="ft">Aeronautics Laboratory · NX Works</span><br>Tyto is a cAshIo AI concept. Tesla inspired concept study. Not a Tesla product, and not affiliated with or endorsed by Tesla. Estimates only. Not for building or flying.</footer></main>
 </div>
-<script src="../nav.js"></script>
+<script src="../nav.js?v=8a8f72cc"></script>
 <script id="rivalJs" data-lab>
 // Each aircraft beside the closest thing you can buy: what both cost to buy, and what an hour in the air costs, worked out live. One file for all six pages.
 // Figures are per flight hour. gal and kwh (at the wall) are what it burns, wear is battery wear, up is upkeep and engine reserves, upf is upkeep as a share of the fuel bill, fee is landing and handling, yr is the bills that come every year. The aircraft's own numbers come from its page's own model.
@@ -699,9 +699,9 @@ ${d.more ? `<div class="g" style="grid-template-columns:1fr"><div class="k">${d.
   if (!customElements.get('nx-rival')) customElements.define('nx-rival', NXRival); window.NXV = { D, P0, st, model, parts, sum };
 })();
 </script>
-<script src="../sense.js"></script>
-<script src="../smooth.js"></script>
-<script src="../frame.js"></script>
+<script src="../sense.js?v=b0992498"></script>
+<script src="../smooth.js?v=8381c3d7"></script>
+<script src="../frame.js?v=589a8e15"></script>
 <script type="module" src="./app.js"></script>
 <script>/*nx-speed*/(()=>{try{const L='tyto',D=document,K='nxlab-speed';let o=0,h=D.hidden,n=0,a=0,w=0,p=0,s=0;const open=()=>{const b=D.getElementById('boot');return !D.getElementById('nxl')&&(!b||b.hidden||!b.offsetParent)},put=x=>{try{const m=JSON.parse(localStorage.getItem(K)||'{}');m[L]=Object.assign({},x,{d:Date.now(),s:innerWidth+'x'+innerHeight});localStorage.setItem(K,JSON.stringify(m))}catch(e){}};D.addEventListener('visibilitychange',()=>{if(D.hidden){h=1;p=0}});const f=t=>{if(!o){if(open()){o=h?-1:t;s=t+1500;put({o:h?0:Math.round(t)/1e3})}}else if(t>=s){if(p){const d=t-p;n++;a+=d;if(d>w)w=d}p=t;if(a>=8e3)return put({o:o<0?0:Math.round(o)/1e3,f:+(n*1e3/a).toFixed(n*1e3/a<10?1:0),w:Math.round(w)})}requestAnimationFrame(f)};requestAnimationFrame(f)}catch(e){}})()</script> </body>
 </html>

@@ -33,7 +33,7 @@ export function makeAudio(base) {
     for (let c = 0; c < b.numberOfChannels; c++) { const s = b.getChannelData(c), d = o.getChannelData(c); for (let i = 0; i < L; i++) d[i] = s[cut + i]; for (let i = 0; i < X; i++) { const f = i / X * Math.PI / 2; d[i] = s[cut + i] * Math.sin(f) + s[cut + L + i] * Math.cos(f); } }
     return o;
   }
-  async function load(name) { if (bufs[name] || loading[name]) return; loading[name] = 1; try { const r = await fetch(base + 'a-' + name + '.mp3'); if (!r.ok) throw 0; bufs[name] = seamless(await A.decodeAudioData(await r.arrayBuffer())); } catch (e) { loading[name] = 0; } }
+  async function load(name) { if (bufs[name] || loading[name]) return; loading[name] = 1; try { const r = await fetch(base + '../a-' + name + '.mp3'); if (!r.ok) throw 0; bufs[name] = seamless(await A.decodeAudioData(await r.arrayBuffer())); } catch (e) { loading[name] = 0; } }
   function voice(name) { if (voices[name] || !bufs[name]) return voices[name]; const s = A.createBufferSource(), g = A.createGain(); s.buffer = bufs[name]; s.loop = true; g.gain.value = 0; s.connect(g); g.connect(sfx); s.start(0, Math.random() * 2); return voices[name] = { s, g }; }
   function drop(name) { const v = voices[name]; if (!v) return; delete voices[name]; const n = A.currentTime; v.g.gain.setTargetAtTime(0, n, .15); try { v.s.stop(n + 1); } catch (e) { } }
 

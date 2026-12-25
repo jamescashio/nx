@@ -32,7 +32,7 @@ export function makeAudio(base) {
     wind = A.createBufferSource(); wind.buffer = noiseB; wind.loop = true; windF = A.createBiquadFilter(); windF.type = 'bandpass'; windF.frequency.value = 500; windF.Q.value = .45; windG = A.createGain(); windG.gain.value = 0; wind.connect(windF); windF.connect(windG); windG.connect(sfx); wind.start();
     apply();
   }
-  function apply() { if (!A) return; const n = A.currentTime; sfx.gain.setTargetAtTime(want.sfx ? .6 * vol.sfx : 0, n, .08); vox.gain.setTargetAtTime(vol.vox * 1.1, n, .06); mus.gain.setTargetAtTime(want.mus ? .5 * vol.mus * duck : 0, n, want.mus && vol.mus > 0 ? (duck < 1 ? .18 : .45) : .06); /* level 0 or sound off: close in about a third of a second, not three */ if (want.mus && !timer) { nextT = Math.max(nextT, n + .15); timer = setInterval(pump, 240); pump(); } if (!want.mus && timer) { clearInterval(timer); timer = 0; } tune(); }
+  function apply() { if (!A) return; const n = A.currentTime; sfx.gain.setTargetAtTime(want.sfx ? .6 * vol.sfx : 0, n, .08); vox.gain.setTargetAtTime(vol.vox * 1.1, n, .06); mus.gain.setTargetAtTime(want.mus ? .5 * vol.mus * duck * window.NXP.hush : 0, n, want.mus && vol.mus > 0 ? (duck < 1 ? .18 : .45) : .06); /* level 0 or sound off: close in about a third of a second, not three */ if (want.mus && !timer) { nextT = Math.max(nextT, n + .15); timer = setInterval(pump, 240); pump(); } if (!want.mus && timer) { clearInterval(timer); timer = 0; } tune(); }
 
   // ----- recorded loops -----
   function seamless(b) { // trim encoder padding, then fold the tail into the head so the loop point is continuous
@@ -106,7 +106,7 @@ export function makeAudio(base) {
 
   return {
     want, hasVoice: !!synth, get started() { return !!A; },
-    get on() { return !!A && A.state === 'running'; },
+    get on() { return !!A && A.state === 'running'; }, nx() { apply(); },
     start() { try { if (!A) init(); if (A.state !== 'running') A.resume(); apply(); } catch (e) { } },
     set(k, v) { want[k] = v; apply(); if (k === 'voice' && !v) { if (A) { cutClip(); duck = 1; apply(); } if (synth) try { synth.cancel(); } catch (e) { } } },
     stop() { if (A) A.suspend(); },

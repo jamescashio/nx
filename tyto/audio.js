@@ -27,7 +27,7 @@ export function makeAudio(base) {
     anM = A.createAnalyser(); anS = A.createAnalyser(); anM.fftSize = anS.fftSize = 512; mus.connect(anM); lpS.connect(anS); tdA = new Float32Array(512);
     apply(); let was = false; document.addEventListener('visibilitychange', () => { if (document.hidden) { was = A.state === 'running'; if (was) A.suspend(); } else if (was) A.resume(); });   // quiet when the tab is out of sight
   }
-  function apply() { if (!A) return; const n = A.currentTime; sfx.gain.setTargetAtTime(want.sfx ? .6 * lv.sfx : 0, n, .08); mus.gain.setTargetAtTime(want.mus ? .5 * lv.mus * lv.duck : 0, n, lv.duck < 1 ? .16 : .3); const rec = runSong(); if (want.mus && !rec && !timer) { nextT = Math.max(nextT, n + .15); timer = setInterval(pump, 240); pump(); } if ((!want.mus || rec) && timer) { clearInterval(timer); timer = 0; } }
+  function apply() { if (!A) return; const n = A.currentTime; sfx.gain.setTargetAtTime(want.sfx ? .6 * lv.sfx : 0, n, .08); mus.gain.setTargetAtTime(want.mus ? .5 * lv.mus * lv.duck * window.NXP.hush : 0, n, lv.duck < 1 ? .16 : .3); const rec = runSong(); if (want.mus && !rec && !timer) { nextT = Math.max(nextT, n + .15); timer = setInterval(pump, 240); pump(); } if ((!want.mus || rec) && timer) { clearInterval(timer); timer = 0; } }
 
   // ----- songs: each plays its own opening once, then loops between a and b, two spots a whole lap apart where the recording is the same -----
   const SONGS = { night: { t: 'Hangar at Midnight', a: 28.63623, b: 123.37562 }, coast: { t: 'A Major', a: 62.39810, b: 132.72210 }, unseen: { t: 'High Altitude Watch', a: 16.70300, b: 88.70000 }, help: { t: 'Gentle Determination', a: 34.92688, b: 122.19854 } }, keepN = matchMedia('(max-width:860px)').matches ? 1 : 2; let song = null, playing = null;
@@ -98,7 +98,7 @@ export function makeAudio(base) {
 
   return {
     want, hasVoice: !!synth, get started() { return !!A; },
-    get on() { return !!A && A.state === 'running'; },
+    get on() { return !!A && A.state === 'running'; }, nx() { apply(); },
     start() { try { if (!A) init(); if (A.state !== 'running') A.resume(); apply(); } catch (e) { } },
     // mixer: how loud each bus is, 1 = as mixed. duck: music while someone talks
     level(m, s) { lv.mus = m; lv.sfx = s; apply(); }, duck(v) { if (lv.duck === v) return; lv.duck = v; apply(); },

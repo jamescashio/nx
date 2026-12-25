@@ -1,6 +1,6 @@
 // NX Works Flight Studio · sound: recorded engine loops, synthesized wind and one shots, and a generative score
 import { VO } from './vo.js';
-import { HIT, LOOP, TRACK, SONG } from './snd.js';
+import { HIT, LOOP, TRACK, SONG } from './share.js';
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 // Chords as MIDI notes, low to high. Two four bar halves in D minor and its relatives.
 const PROG = [[50, 57, 60, 64, 65], [46, 53, 57, 60, 62], [53, 57, 60, 64, 67], [48, 55, 57, 62, 64], [43, 53, 58, 62, 57], [53, 57, 62, 65, 60], [46, 53, 58, 62, 57], [45, 52, 57, 62, 64]];
@@ -29,7 +29,7 @@ export function makeAudio(base) {
     wind = A.createBufferSource(); wind.buffer = noiseB; wind.loop = true; windF = A.createBiquadFilter(); windF.type = 'bandpass'; windF.frequency.value = 500; windF.Q.value = .45; windG = A.createGain(); windG.gain.value = 0; wind.connect(windF); windF.connect(windG); windG.connect(sfx); wind.start(); try { els(); } catch (e) { }
     apply();
   }
-  const musG = () => want.mus ? (trk ? .40 : .5) * dk * gk(vol.mus) : 0, sfxG = () => want.sfx ? .6 * gk(vol.sfx) * (dk < 1 ? .72 : 1) : 0;
+  const musG = () => want.mus ? (trk ? .40 : .5) * window.NXP.hush * dk * gk(vol.mus) : 0, sfxG = () => want.sfx ? .6 * gk(vol.sfx) * (dk < 1 ? .72 : 1) : 0;
   function apply() { if (!A) return; const n = A.currentTime; sfx.gain.setTargetAtTime(sfxG(), n, .12); mus.gain.setTargetAtTime(musG(), n, want.mus ? .4 : .2); if (VG) VG.gain.setTargetAtTime(vGain(), VA.currentTime, .06); if (want.sfx) { packs(); } if (!noT) { if (want.mus) ensure(wantT); else endT(); return; } if (want.mus && !timer) { nextT = Math.max(nextT, n + .15); timer = setInterval(pump, 240); pump(); } if (!want.mus && timer) { clearInterval(timer); timer = 0; } }
 
   // ----- recorded music: one looping track at a time, crossfaded when the scene changes -----
@@ -137,7 +137,7 @@ export function makeAudio(base) {
 
   return {
     want, hasVoice: true, get started() { return !!A; },
-    get on() { return !!A && A.state === 'running'; },
+    get on() { return !!A && A.state === 'running'; }, nx() { if (A) mus.gain.setTargetAtTime(musG(), A.currentTime, .2); },
     start() { try { if (!A) init(); if (A.state !== 'running') A.resume(); if (trk?.o?.e.paused) trk.o.e.play().catch(() => { }); apply(); } catch (e) { } },
     set(k, v) { want[k] = v; apply(); if (k === 'voice' && !v) { vstop(); if (synth) try { synth.cancel(); } catch (e) { } } },
     stop() { if (A) A.suspend(); for (const o of EL) o.e.pause(); },

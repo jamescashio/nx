@@ -14,7 +14,7 @@ export function makeAudio(base) {
     A = new (window.AudioContext || window.webkitAudioContext)();
     master = A.createDynamicsCompressor(); master.threshold.value = -11; master.knee.value = 10; master.ratio.value = 3; master.attack.value = .008; master.release.value = .28;
     const out = A.createGain(); out.gain.value = .95; master.connect(out); out.connect(A.destination);
-    sfx = A.createGain(); sfx.gain.value = 0; lpS = A.createBiquadFilter(); lpS.type = 'lowpass'; lpS.frequency.value = 18000; sfx.connect(lpS); lpS.connect(master); fx = window.NXP?.fx?.(A, sfx, base + 'fx.mp3', FXM, .8) || null;
+    sfx = A.createGain(); sfx.gain.value = 0; lpS = A.createBiquadFilter(); lpS.type = 'lowpass'; lpS.frequency.value = 18000; sfx.connect(lpS); lpS.connect(master); fx = window.NXP?.fx?.(A, sfx, base + 'fx.mp3?v=c781e7b3', FXM, .8) || null;
     mus = A.createGain(); mus.gain.value = 0; mus.connect(master); scr = A.createGain(); scr.connect(mus);   // scr carries the built in score, the recorded songs go straight to mus
     // hall: decaying stereo noise as the impulse response
     const L = Math.floor(A.sampleRate * 3.8), ir = A.createBuffer(2, L, A.sampleRate);

@@ -72,7 +72,8 @@ export function addRadiator(X, o) {
       for (const [f, n] of [[(u, v) => mix(out(x0, u), inr(x0, u), v), 8], [(u, v) => mix(out(x1, u), inr(x1, u), v), 8], [(u, v) => mix(out(lerp(x0, x1, u), 0), inr(lerp(x0, x1, u), 0), v), 10], [(u, v) => mix(out(lerp(x0, x1, u), 1), inr(lerp(x0, x1, u), 1), v), 10]]) put(sheet(f, n, 1), M.ductR, { parent: S });
       { const path = []; for (let k = 0; k <= 8; k++) path.push(out(x0, k / 8, .0004)); for (let k = 1; k <= 8; k++) path.push(out(lerp(x0, x1, k / 8), 1, .0004)); for (let k = 7; k >= 0; k--) path.push(out(x1, k / 8, .0004)); for (let k = 7; k >= 0; k--) path.push(out(lerp(x0, x1, k / 8), 0, .0004)); K.tube(path, .0012, M.black, { parent: S, kind: 'mech' }); }
       // the door: skin outside, duct floor inside, a rim round the edge
-      const G = K.group(S, [x1, yh, 0]), o2 = { parent: G, pos: [-x1, -yh, 0] }, xu = u => lerp(x0 - e, x1 + e, u), T = v => lerp(.012, .988, v), dO = (u, v) => out(xu(u), T(v)), dI = (u, v) => inr(xu(u), T(v));
+      const G = K.group(S, [x1, yh, 0]), o2 = { parent: G, pos: [-x1, -yh, 0] }, xu = u => lerp(x0 - e, x1 + e, u), T = v => lerp(.003, .989, v),   // the edge near the middle is set in less, because the skin turns under so fast there that a small angle is a wide gap
+      dO = (u, v) => out(xu(u), T(v)), dI = (u, v) => inr(xu(u), T(v));
       put(sheet((u, v) => dO(u, s > 0 ? 1 - v : v), 10, 8), X.podM || M.body, { ...o2, kind: 'skin' }); put(sheet(dI, 10, 8), M.ductR, o2);
       for (const [f, n] of [[(u, v) => mix(dO(0, u), dI(0, u), v), 8], [(u, v) => mix(dO(1, u), dI(1, u), v), 8], [(u, v) => mix(dO(u, 0), dI(u, 0), v), 10], [(u, v) => mix(dO(u, 1), dI(u, 1), v), 10]]) put(sheet(f, n, 1), M.auxR, o2);
       // cheeks: a thin plate on each long edge. Shut, they stand inside the duct in line with the air. Open, they close the sides of the scoop

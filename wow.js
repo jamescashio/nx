@@ -6,7 +6,7 @@
   let on = window.NX ? !!NX.on : !matchMedia('(prefers-reduced-motion:reduce)').matches; R.classList.toggle('wow', on);
 
   // ---------- the flight rail: where you are on the page, and a way to jump ----------
-  const STOPS = [['top', 'Top'], ['aircraft', 'Aircraft'], ['compare', 'Compare'], ['data', 'Flight data'], ['rivals', 'Costs'], ['race', 'Race'], ['range', 'Range'], ['tech', 'Tech'], ['why', 'Why electric'], ['worth', 'Worth it'], ['next', 'What is next'], ['build', 'Build one'], ['names', 'Names'], ['labs', 'Labs']].filter(q => $('#' + q[0]));
+  const STOPS = [['top', 'Top'], ['short', 'The short version'], ['aircraft', 'Aircraft'], ['compare', 'Compare'], ['data', 'Flight data'], ['rivals', 'Costs'], ['race', 'Race'], ['range', 'Range'], ['tech', 'Tech'], ['why', 'Why electric'], ['worth', 'Worth it'], ['next', 'What is next'], ['build', 'Build one'], ['names', 'Names'], ['labs', 'Labs']].filter(q => $('#' + q[0]));
   const rail = document.createElement('nav'); rail.id = 'nxrail'; rail.setAttribute('aria-label', 'Where you are on this page');
   rail.innerHTML = `<i class="rt"></i><i class="rf"></i><svg class="rp" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 23l-2.200-7.500L1 12v-2l9-1.500V4c0-2 1-3.500 2-3.500S14 2 14 4v4.500l9 1.500v2l-8.800 3.500z"/></svg>` + STOPS.map(([k, n]) => `<a href="#${k}" data-k="${k}"><span>${n}</span></a>`).join('');
   const bar = document.createElement('i'); bar.id = 'nxbar'; bar.setAttribute('aria-hidden', 'true'); document.body.append(rail, bar);
@@ -58,6 +58,22 @@
   if (window.NX && NX.watch) NX.watch(v => { on = v; R.classList.toggle('wow', v); if (!v && seen) raceShow(); });
   window.NXW = { race: raceGo, show: raceShow, measure };
 })();
+// >>> fold
+// On a phone the long lists show their first few rows and a button for the rest, and the picture cards sit in a row you swipe. Nothing is taken out: a bigger screen shows it all at once.
+(() => {
+  const $ = s => document.querySelector(s), W = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'], btn = (c, t) => { const b = document.createElement('button'); b.type = 'button'; b.className = c; b.textContent = t; b.setAttribute('aria-expanded', 'false'); return b; };
+  for (const [s, c, more, box] of [['#only .nrt', 'fd3'], ['#next .nrt', 'fd3'], ['#tech .own', 'fd3'], ['#why .own', 'fd3'], ['#range .ls', 'fd5'], ['#card', 'fdr', 'Show the other flight figures']]) {
+    const e = $(s); if (!e) continue; const all = more || 'Show all ' + (W[e.children.length] || e.children.length), b = btn('fdb', all); e.classList.add(c); e.after(b);
+    b.addEventListener('click', () => { const o = e.classList.toggle('op'); b.setAttribute('aria-expanded', o); b.textContent = o ? 'Show fewer' : all; if (!o) e.scrollIntoView({ block: 'nearest' }); });
+  }
+  const rv = $('.rv6'); if (rv) { rv.classList.add('rvf'); for (const a of rv.children) { const b = btn('rvb', 'See the bills'), n = a.querySelector('h3')?.textContent || ''; b.setAttribute('aria-label', 'See the bills: ' + n); a.append(b); b.addEventListener('click', () => { const o = a.classList.toggle('op'); b.setAttribute('aria-expanded', o); b.textContent = o ? 'Hide the bills' : 'See the bills'; b.setAttribute('aria-label', b.textContent + ': ' + n); }); } }
+  for (const s of ['.on6', '.nm']) {
+    const e = $(s); if (!e || e.children.length < 2) continue; e.classList.add('swp'); const n = [...e.children].filter(x => x.tagName === 'ARTICLE').length, d = document.createElement('p'); d.className = 'swn'; d.setAttribute('aria-hidden', 'true'); d.innerHTML = '<i class="on"></i>' + '<i></i>'.repeat(n - 1) + '<span>Swipe to see all ' + (W[n] || n) + '</span>'; e.after(d); let q = 0;
+    e.addEventListener('scroll', () => { if (q) return; q = requestAnimationFrame(() => { q = 0; const m = e.scrollWidth - e.clientWidth; if (m < 4) return; const k = Math.round(e.scrollLeft / m * (n - 1)); d.querySelectorAll('i').forEach((x, i) => x.classList.toggle('on', i === k)); }); }, { passive: true });
+  }
+})();
+// <<< fold
+
 // >>> pass map
 // ===== where a real rotor and a real battery have to land for Talos to do its job. The lines and sums are fitted to the Talos lab's own model =====
 window.nxPass = root => {

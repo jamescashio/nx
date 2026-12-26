@@ -364,6 +364,11 @@ ${C.scenes.map(s => `<button class="ng" data-sc="${s.k}"><em></em><span><b>${s.n
   }
   const place = () => { if (C.narrow()) { const r = C.stage().getBoundingClientRect(); E.style.setProperty('--npT', Math.max(180, Math.round(Math.min(innerHeight * .62, r.bottom) - 10)) + 'px'); } };
   X.open = (v = !S.on) => { if (!E) make(); if (v === S.on) return; S.on = v; E.hidden = !v; C.host.classList.toggle('npOn', v); for (const b of document.querySelectorAll('.npL')) b.setAttribute('aria-expanded', v); clearInterval(timer); if (v) { ui('found'); song.warm(); C.opened?.(); lastD = performance.now(); if (C.narrow()) scrollTo(0, 0); place(); tab(); timer = setInterval(draw, 160); E.focus({ preventScroll: true }); } else { pad.on = false; ui('off'); C.closed?.(); } };
+  // ---------- the first thing you watch turns the sound on: narrator, music and effects together. If you muted the page yourself, that stands ----------
+  let hushd = null; try { hushd = localStorage.getItem('nx.mute') === '1'; } catch (e) { }
+  X.mute = v => { hushd = !!v; try { v ? localStorage.setItem('nx.mute', '1') : localStorage.removeItem('nx.mute'); } catch (e) { } };
+  X.muted = () => window.NXN ? NXN.shared()?.on === false : !!hushd;
+  X.first = () => { const s = C?.sound; if (!s || s.on() || s.off?.() || X.muted()) return; if (navigator.userActivation && !navigator.userActivation.isActive) return; try { s.start(); } catch (e) { console.error(e); } };
   X.pose = null; X.setup = o => { C = o; T = o.THREE; if (!E) make(); const n = window.NXR ||= { tick() { } }, t0 = n.tick; n.tick = sc => { t0(sc); try { X.tick(sc); } catch (e) { console.error(e); } }; const b = o.button?.(); if (b) { b.hidden = false; b.classList.add('npL'); b.innerHTML = I(IC.phone) + `<span>${o.app}</span>`; b.setAttribute('aria-expanded', 'false'); b.addEventListener('click', () => X.open()); } if (want0) { const k = want0; want0 = null; let n = 0; const go1 = () => { if (o.up0 && !o.up0() && n++ < 200) return void setTimeout(go1, 300); setTimeout(() => { if (k !== 'app') { song.warm(); C.play.go(k); } else if (o.openApp) o.openApp(); else X.open(true); }, 1500); }; go1(); } };
   X.orbA = q => { const o = X.orb(q); return [90 + o.yaw * 180 / Math.PI, o.pitch * 180 / Math.PI, o.dist, o.x, o.y, o.z]; }; X.st = S; X.pad = pad; X.P = P; X.go = go;
 })();

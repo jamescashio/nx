@@ -106,7 +106,13 @@ footer{margin-top:1.6rem;color:var(--mut);font-size:.86rem}details{border-bottom
 
 @media (max-width:430px){header #soc span{display:none}}
 @media (max-width:860px){#hero .rvs{flex-wrap:wrap;justify-content:center;max-width:calc(100% - 1rem)}#hero .rv{flex:0 0 auto;max-width:none;overflow:visible}}</style>
-<link rel="icon" type="image/png" sizes="180x180" href="../icon-180.png"><link rel="apple-touch-icon" href="../icon-180.png"></head>
+<link rel="icon" type="image/png" sizes="180x180" href="../icon-180.png"><link rel="apple-touch-icon" href="../icon-180.png"><style id="nxRow">/* one row of buttons under the name, in the same order on every aircraft: the film, the tour, then the app */
+#npOpen,#ownA,#appA{order:1}#hRem{order:2}#hero .nxa>.rvs{display:contents!important}#hero .nxa>.rvs>button,#hero .nxa>#tourH{margin-top:.5rem!important}
+@media(max-width:860px){#hero [data-nx=actions]{left:0!important;right:0!important;transform:none!important;box-sizing:border-box;width:100%!important;max-width:none!important;padding:0 .5rem!important;display:flex!important;flex-wrap:nowrap!important;justify-content:flex-start!important;align-items:center;gap:.35rem!important;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}#hero [data-nx=actions]::-webkit-scrollbar{display:none}
+#hero [data-nx=actions]::before,#hero [data-nx=actions]::after{content:"";flex:1 0 0;order:-1}#hero [data-nx=actions]::after{order:9}
+#hero [data-nx=actions] button{flex:none;margin:0!important;min-height:2.3rem;padding:.3rem .66rem!important;font-size:.83rem!important;gap:.35rem!important;white-space:nowrap;border-radius:2rem!important}#hero [data-nx=actions] button>*{margin-left:0!important;margin-right:0!important}#hero [data-nx=actions] small{display:none!important}
+#hero [data-nx=actions] #npOpen:not([hidden]){display:inline-flex!important;align-items:center;gap:.35rem}#hero [data-nx=actions] :is(#npOpen,#ownA){font-size:0!important}#hero [data-nx=actions] :is(#npOpen,#ownA)::after{content:"App";font-size:.83rem}#hero [data-nx=actions] :is(#npOpen,#ownA,#appA) svg{width:.95rem;height:1.1rem;margin:0}}
+#snd .x{display:none}#snd[aria-pressed=false] .x{display:inline}#snd[aria-pressed=false] .w{display:none}</style></head>
 <body>
 <script>
 // NX loading screen: the aircraft flies in from the left while its page is built, and the story of its name fills the wait. The same file sits in all six labs and on the home page.
@@ -173,7 +179,7 @@ NXL.boot('orion', 'data:image/webp;base64,UklGRlhrAABXRUJQVlA4WAoAAAAQAAAAzwEABw
 <main id="panel" data-nx="panel" class="card" tabindex="-1"></main>
 <div id="toast" class="card" hidden role="status"></div>
 </div>
-<script src="../nav.js?v=a6c6a067"></script>
+<script src="../nav.js?v=a6c6a067"></script><script src="../hear.js?v=493db278" data-k="orion" data-u="fx.mp3?v=926847de"></script>
 <script>
 // NX sensor view, shared by all six aircraft. Four pictures of the same moment: day camera, night vision, thermal and fused.
 // It looks at the aircraft in the lab's own scene, or out from its nose into a small night scene of its own.

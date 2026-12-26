@@ -126,7 +126,13 @@ svg text{font:500 12.5px Figtree,system-ui,sans-serif;fill:var(--ink)}svg .ax{fi
 @media (min-width:901px){.nxk small{display:block!important;font-size:.76rem;margin:.05rem 0 0!important;text-align:center;white-space:nowrap;max-width:none!important}}
 #hero .nxa [hidden]{display:none!important}#hero #tour span{display:inline-flex;align-items:baseline;gap:.55rem}#hero #tour small{font-size:.8rem;font-weight:400;opacity:.72;margin:0}@media (max-width:860px){#hero .nxa{flex-wrap:wrap;max-width:calc(100vw - 1.2rem);margin-inline:auto}#hero .nxa button{flex:none}#hero .nxa>#tour~*{display:none!important}}#hero [data-nx=title]{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:var(--ink,var(--p1))!important}@media (max-width:900px){#hero [data-nx=tag]{display:block!important;margin:0 auto .5rem!important;font-size:.92rem!important;line-height:1.25!important;max-width:calc(100vw - 2rem)!important}}
 </style>
-<style>#npOpen[hidden]{display:none}</style><link rel="icon" type="image/png" sizes="180x180" href="../icon-180.png"><link rel="apple-touch-icon" href="../icon-180.png"></head>
+<style>#npOpen[hidden]{display:none}</style><link rel="icon" type="image/png" sizes="180x180" href="../icon-180.png"><link rel="apple-touch-icon" href="../icon-180.png"><style id="nxRow">/* one row of buttons under the name, in the same order on every aircraft: the film, the tour, then the app */
+#npOpen,#ownA,#appA{order:1}#hRem{order:2}#hero .nxa>.rvs{display:contents!important}#hero .nxa>.rvs>button,#hero .nxa>#tourH{margin-top:.5rem!important}
+@media(max-width:860px){#hero [data-nx=actions]{left:0!important;right:0!important;transform:none!important;box-sizing:border-box;width:100%!important;max-width:none!important;padding:0 .5rem!important;display:flex!important;flex-wrap:nowrap!important;justify-content:flex-start!important;align-items:center;gap:.35rem!important;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}#hero [data-nx=actions]::-webkit-scrollbar{display:none}
+#hero [data-nx=actions]::before,#hero [data-nx=actions]::after{content:"";flex:1 0 0;order:-1}#hero [data-nx=actions]::after{order:9}
+#hero [data-nx=actions] button{flex:none;margin:0!important;min-height:2.3rem;padding:.3rem .66rem!important;font-size:.83rem!important;gap:.35rem!important;white-space:nowrap;border-radius:2rem!important}#hero [data-nx=actions] button>*{margin-left:0!important;margin-right:0!important}#hero [data-nx=actions] small{display:none!important}
+#hero [data-nx=actions] #npOpen:not([hidden]){display:inline-flex!important;align-items:center;gap:.35rem}#hero [data-nx=actions] :is(#npOpen,#ownA){font-size:0!important}#hero [data-nx=actions] :is(#npOpen,#ownA)::after{content:"App";font-size:.83rem}#hero [data-nx=actions] :is(#npOpen,#ownA,#appA) svg{width:.95rem;height:1.1rem;margin:0}}
+#snd .x{display:none}#snd[aria-pressed=false] .x{display:inline}#snd[aria-pressed=false] .w{display:none}</style></head>
 <body>
 <script>
 // NX loading screen: the aircraft flies in from the left while its page is built, and the story of its name fills the wait. The same file sits in all six labs and on the home page.
@@ -191,7 +197,7 @@ NXL.boot('chiron', 'data:image/webp;base64,UklGRvhUAABXRUJQVlA4WAoAAAAQAAAApgEAe
 <div id="hovc" hidden></div>
 <div id="boot"><p>Building Chiron XVII</p></div>
 </div>
-<script src="../nav.js?v=a6c6a067"></script>
+<script src="../nav.js?v=a6c6a067"></script><script src="../hear.js?v=493db278" data-k="chiron" data-u="fx.mp3?v=d00c639a"></script>
 <script>
 // NX sensor view, shared by all six aircraft. Four pictures of the same moment: day camera, night vision, thermal and fused.
 // It looks at the aircraft in the lab's own scene, or out from its nose into a small night scene of its own.
@@ -3120,7 +3126,7 @@ function makeCraft15() {
     let k0 = 0; anims.push((st, t, dt = .016) => { const k = st.lite || 0; k0 += (k - k0) * (1 - Math.exp(-Math.min(.1, dt) * 5)); lg.visible = k0 > .02; const g = k0 * (.62 + .22 * Math.sin(t * 2.4)); for (const q of ['leg', 'ti', 'inv', 'air', 'cab']) LIT[q].emissive.setRGB(.02 * g, .62 * g, .80 * g);
       const T = st.brT || 0, h = clamp((T - 500) / 500), e = LIT.brk.emissive; if (h > 0) e.setRGB(1.5 * h, .24 * h * h + .06 * h, .02 * h * h); else e.setRGB(.02 * g, .62 * g, .80 * g); }); }
   for (const [g] of parts) bakeDeep(g);
-  const pp0 = ring(.23, 98), pins = [['Spin', 'A fan on each blade tip', [-1.46 * RR / 4.389, 2.94, 4.12 * RR / 4.389], 22, 1, 'spin'], ['Push', 'One 72 inch propeller, and two fans in the fin', [FX1 - .2, FY1 - .14, .03], 52, -1, 'ctrl'], ['Connect', 'Starlink, front and back', [3.40, ring(3.40, 0)[1], 0], 74, 1, 'link'], ['Load', 'Gull door, folding arm', ring(1.5, 118), 58, -1, 'load'], ['Charge', 'Port on the right side', pp0, 138, -1, 'plug'], ['See', 'Lidar in the nose', [3.45, 1.12, .06], 62, -1, 'lidar']];
+  const pp0 = ring(.23, 98), pins = [['Spin', 'A fan on each blade tip', [-1.46 * RR / 4.389, 2.94, 4.12 * RR / 4.389], 22, 1, 'spin'], ['Push', '72 in (183 cm) propeller', [FX1 - .2, FY1 - .14, .03], 118, -1, 'ctrl'], ['Connect', 'Starlink, front and back', [3.40, ring(3.40, 0)[1], 0], 74, 1, 'link'], ['Load', 'Gull door, folding arm', ring(1.5, 118), 58, -1, 'load'], ['Charge', 'Port on the right side', pp0, 138, -1, 'plug'], ['See', 'Lidar in the nose', [3.45, 1.12, .06], 62, -1, 'lidar']];
   const medic = person(P, { tablet: 1 }); medic.position.set(-2.05, 0, 2.35); medic.rotation.y = -.75; root.add(medic);
 
   // ---- charge post with its cable, shown on the Charging view ----

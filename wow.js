@@ -6,7 +6,7 @@
   let on = window.NX ? !!NX.on : !matchMedia('(prefers-reduced-motion:reduce)').matches; R.classList.toggle('wow', on);
 
   // ---------- the flight rail: where you are on the page, and a way to jump ----------
-  const STOPS = [['top', 'Top'], ['aircraft', 'Aircraft'], ['compare', 'Compare'], ['data', 'Flight data'], ['rivals', 'Costs'], ['race', 'Race'], ['range', 'Range'], ['tech', 'Tech'], ['why', 'Why electric'], ['names', 'Names'], ['labs', 'Labs']].filter(q => $('#' + q[0]));
+  const STOPS = [['top', 'Top'], ['aircraft', 'Aircraft'], ['compare', 'Compare'], ['data', 'Flight data'], ['rivals', 'Costs'], ['race', 'Race'], ['range', 'Range'], ['tech', 'Tech'], ['why', 'Why electric'], ['worth', 'Worth it'], ['next', 'What is next'], ['build', 'Build one'], ['names', 'Names'], ['labs', 'Labs']].filter(q => $('#' + q[0]));
   const rail = document.createElement('nav'); rail.id = 'nxrail'; rail.setAttribute('aria-label', 'Where you are on this page');
   rail.innerHTML = `<i class="rt"></i><i class="rf"></i><svg class="rp" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 23l-2.200-7.500L1 12v-2l9-1.500V4c0-2 1-3.500 2-3.500S14 2 14 4v4.500l9 1.500v2l-8.800 3.500z"/></svg>` + STOPS.map(([k, n]) => `<a href="#${k}" data-k="${k}"><span>${n}</span></a>`).join('');
   const bar = document.createElement('i'); bar.id = 'nxbar'; bar.setAttribute('aria-hidden', 'true'); document.body.append(rail, bar);

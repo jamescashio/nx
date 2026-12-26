@@ -77,7 +77,7 @@ export function addRadiator(X, o) {
       put(sheet((u, v) => dO(u, s > 0 ? 1 - v : v), 10, 8), X.podM || M.body, { ...o2, kind: 'skin' }); put(sheet(dI, 10, 8), M.ductR, o2);
       for (const [f, n] of [[(u, v) => mix(dO(0, u), dI(0, u), v), 8], [(u, v) => mix(dO(1, u), dI(1, u), v), 8], [(u, v) => mix(dO(u, 0), dI(u, 0), v), 10], [(u, v) => mix(dO(u, 1), dI(u, 1), v), 10]]) put(sheet(f, n, 1), M.auxR, o2);
       // cheeks: a thin plate on each long edge. Shut, they stand inside the duct in line with the air. Open, they close the sides of the scoop
-      for (const t of [.035, .965]) { const hC = (x0 - x1) * Math.tan(deg * Math.PI / 180) + .004; put(sheet((u, v) => { const p = dI(u, t); return [p[0], p[1] + v * hC * (1 - u), p[2]]; }, 10, 1), M.auxR, o2); }
+      for (const t of [.035, .965]) { const hC = (x0 - x1) * Math.tan(deg * Math.PI / 180) + .004; put(sheet((u, v) => { const p = dI(u, t); return [p[0], p[1] + v * hC * (1 - u), p[2]]; }, 10, 1), M.vaneR, o2); }
       // two hinges at the back edge and a latch at the front
       for (const t of [.25, .75]) { const p = out(x1, t, .003); K.cyl(.0058, .034, M.metal, [p[0] - .002, p[1], p[2]], 'z', { parent: S, kind: 'mech', seg: 14 }); }
       { const p = V3(...out(x0 + .016, .5, .0006)), a = V3(...out(x0 + .026, .5)).sub(p).normalize(), b = V3(...out(x0 + .016, .56)).sub(p).normalize(), N = b.clone().cross(a).normalize(); if (N.y > 0) N.negate(); const m = put(rb(.022, .0022, .03, .001), M.steel, { parent: S, pos: p.toArray() }); m.quaternion.setFromUnitVectors(V3(0, 1, 0), N); }

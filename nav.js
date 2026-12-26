@@ -14,13 +14,16 @@
 
 // ===== NX first visit on Windows: the browser builds each graphics program the first time a page uses it, and the page waits
 // for them one by one, which could take over a minute. Just before a lab asks for its first program, this hands over the whole
-// list at once, so they are built side by side and the lab finds them ready. It runs once for each aircraft, changes nothing
-// in the lab, and if a program is not on the list the lab builds it as before.
+// list at once, so they are built side by side and the lab finds them ready. It runs once for each aircraft, and on every
+// visit for the two with the most to build, because the browser forgets the programs after other 3D pages. It changes nothing in
+// the lab, and if a program is not on the list the lab builds it as before.
 (() => {
   const at = /\/(helios|tyto|orion|zephyr)\/(?:index\.html)?$/.exec(location.pathname), U = navigator.userAgent, G = {"helios": "4791c7e5", "tyto": "7108fb8e", "orion": "ba133d47", "zephyr": "3727862d"}, K = 'nx.gfx';
   if (!at || !G[at[1]] || !/(^|\.)cashio\.us$|\.github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname) || !/Windows/.test(U) || !/Chrome\//.test(U) || !window.WebGL2RenderingContext) return;
   const lab = at[1], P = WebGL2RenderingContext.prototype, link = P.linkProgram, had = () => { try { return JSON.parse(localStorage.getItem(K) || '{}'); } catch (e) { return {}; } };
-  if (had()[lab] === G[lab]) return;
+  const was = had(), last = was.last || [], fresh = last[0] === lab && Date.now() - last[1] < 6e5; // opened again within ten minutes: still remembered
+  try { localStorage.setItem(K, JSON.stringify({ ...was, last: [lab, Date.now()] })); } catch (e) { }
+  if (was[lab] === G[lab] && (fresh || !/helios|tyto/.test(lab))) return;
   const warm = g => {
     const t0 = performance.now(), i = g.getExtension('WEBGL_debug_renderer_info'); if (!g.getExtension('KHR_parallel_shader_compile') || !/Direct3D/.test(i ? g.getParameter(i.UNMASKED_RENDERER_WEBGL) : '')) return;
     const x = new XMLHttpRequest(); x.open('GET', `../gfx/${lab}.json?${G[lab]}`, false); x.send(); if (x.status !== 200) return;

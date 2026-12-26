@@ -33,7 +33,7 @@ class Scene {
   }
   fit() { const i = this.img, b = this.box, W = i.offsetWidth, H = i.offsetHeight; if (!W || !H) { b.hidden = true; return; } b.hidden = false; const cs = getComputedStyle(i), [px, py] = cs.objectPosition.split(' ').map(v => parseFloat(v) / 100), iw = +i.getAttribute('width'), ih = +i.getAttribute('height'), k = Math.max(W / iw, H / ih);
     this.zm = Math.max(.5, i.getBoundingClientRect().width / W) || 1; this.k = k; this.X = (W - iw * k) * px; this.Y = (H - ih * k) * py; this.W = W; this.H = H; this.iw = iw; this.ih = ih; Object.assign(b.style, { left: i.offsetLeft + 'px', top: i.offsetTop + 'px', width: W + 'px', height: H + 'px' }); const mk = cs.maskImage || cs.webkitMaskImage; b.style.maskImage = b.style.webkitMaskImage = mk && mk !== 'none' ? mk : ''; this.size(); this.onfit && this.onfit(this); }
-  size() { if (!this.cv) return; const p = Math.min((devicePixelRatio || 1) * this.zm, 1.6) * this.q, s = Math.min(1, Math.sqrt(2.6e6 / (this.W * this.H * p * p))); this.cv.width = Math.max(2, this.W * p * s | 0); this.cv.height = Math.max(2, this.H * p * s | 0); }
+  size() { if (!this.cv) return; const p = Math.min((devicePixelRatio || 1) * this.zm, 1.6) * this.q, s = Math.min(1, Math.sqrt(2.6e6 / (this.W * this.H * p * p))); const w = Math.max(2, this.W * p * s | 0), h = Math.max(2, this.H * p * s | 0); if (w !== this.cv.width || h !== this.cv.height) { this.cv.width = w; this.cv.height = h; } if (this.ready && !this.dead) this.draw(0); }
   async start() {
     if (this.st || !on) return; this.st = 1; const fail = () => { this.dead = 1; this.img.classList.add('lit'); this.cv && this.cv.remove(); };
     try {

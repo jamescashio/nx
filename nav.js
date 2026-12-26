@@ -13,10 +13,10 @@
 })();
 
 // ===== NX first visit on Windows: the browser builds each graphics program the first time a page uses it, and the page waits
-// for them one by one, which could take over a minute. Just before a lab asks for its first program, this hands over the whole
-// list at once, so they are built side by side and the lab finds them ready. It runs once for each aircraft, and on every
-// visit for the two with the most to build, because the browser forgets the programs after other 3D pages. It changes nothing in
-// the lab, and if a program is not on the list the lab builds it as before.
+// for them one by one, which could take over a minute. As soon as a lab has asked for its first few programs, this hands over
+// the whole list at once, so they are built side by side while the lab is busy shaping the aircraft, and the lab finds them
+// ready. It runs once for each aircraft, and on every visit for the two with the most to build, because the browser forgets the
+// programs after other 3D pages. It changes nothing in the lab, and if a program is not on the list the lab builds it as before.
 (() => {
   const at = /\/(helios|tyto|orion|zephyr)\/(?:index\.html)?$/.exec(location.pathname), U = navigator.userAgent, G = {"helios": "4791c7e5", "tyto": "7108fb8e", "orion": "ba133d47", "zephyr": "3727862d"}, K = 'nx.gfx';
   if (!at || !G[at[1]] || !/(^|\.)cashio\.us$|\.github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname) || !/Windows/.test(U) || !/Chrome\//.test(U) || !window.WebGL2RenderingContext) return;
@@ -24,17 +24,37 @@
   const was = had(), last = was.last || [], fresh = last[0] === lab && Date.now() - last[1] < 6e5; // opened again within ten minutes: still remembered
   try { localStorage.setItem(K, JSON.stringify({ ...was, last: [lab, Date.now()] })); } catch (e) { }
   if (was[lab] === G[lab] && (fresh || !/helios|tyto/.test(lab))) return;
-  const warm = g => {
-    const t0 = performance.now(), i = g.getExtension('WEBGL_debug_renderer_info'); if (!g.getExtension('KHR_parallel_shader_compile') || !/Direct3D/.test(i ? g.getParameter(i.UNMASKED_RENDERER_WEBGL) : '')) return;
-    const x = new XMLHttpRequest(); x.open('GET', `../gfx/${lab}.json?${G[lab]}`, false); x.send(); if (x.status !== 200) return;
-    const d = JSON.parse(x.responseText), L = d.lines.split('\n'), S = d.sh.map(a => { const o = []; for (let i = 0; i < a.length; i += 2) for (let j = 0; j < a[i + 1]; j++) o.push(L[a[i] + j]); return o.join('\n'); });
-    const M = [new Map(), new Map()], sh = (k, i) => { if (!M[k].has(i)) { const s = g.createShader(k ? g.FRAGMENT_SHADER : g.VERTEX_SHADER); g.shaderSource(s, S[i]); g.compileShader(s); M[k].set(i, s); } return M[k].get(i); };
-    const all = d.p.map(([v, f, b]) => { const p = g.createProgram(); g.attachShader(p, sh(0, v)); g.attachShader(p, sh(1, f)); for (const [i, n] of b) g.bindAttribLocation(p, i, n); link.call(g, p); return p; }); g.flush();
-    let ok = 0; for (const p of all) if (g.getProgramParameter(p, g.LINK_STATUS)) ok++; // asking for the result files it in the browser's cache
-    for (const p of all) g.deleteProgram(p); for (const m of M) for (const s of m.values()) g.deleteShader(s);
-    window.nxFirst = { lab, programs: all.length, ok, ms: Math.round(performance.now() - t0) }; if (ok) try { localStorage.setItem(K, JSON.stringify({ ...had(), [lab]: G[lab] })); } catch (e) { }
+  // the list is asked for as the page starts, so it is usually here before the lab wants it
+  const src = `../gfx/${lab}.json?${G[lab]}`; let text = null; try { const x = new XMLHttpRequest(); x.open('GET', src); x.onload = () => { if (x.status === 200) text = x.responseText; }; x.send(); } catch (e) { }
+  let st = 0, n = 0, g, par, all, M, t1, timer; // st: 0 not handed over yet, 1 being built, 2 finished or not needed
+  // how many programs each lab asks for, and draws with at once, before it settles down to shape the aircraft
+  const E = { tyto: 6, helios: 7, orion: 5, zephyr: 5 }[lab], D = ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced'], D0 = D.map(k => P[k]);
+  const D1 = D.map((k, i) => function () { const r = D0[i].apply(this, arguments); if (this === g && st === 0 && n >= E) safe(hand); return r; }), undraw = () => D.forEach((k, i) => { if (P[k] === D1[i]) P[k] = D0[i]; });
+  const hand = () => {
+    undraw(); if (st) return; st = 2; t1 = performance.now(); const i = g.getExtension('WEBGL_debug_renderer_info'); par = g.getExtension('KHR_parallel_shader_compile'); if (!par || !/Direct3D/.test(i ? g.getParameter(i.UNMASKED_RENDERER_WEBGL) : '')) return;
+    if (text === null) { const x = new XMLHttpRequest(); x.open('GET', src, false); x.send(); if (x.status !== 200) return; text = x.responseText; }
+    const d = JSON.parse(text), L = d.lines.split('\n'), S = d.sh.map(a => { const o = []; for (let i = 0; i < a.length; i += 2) for (let j = 0; j < a[i + 1]; j++) o.push(L[a[i] + j]); return o.join('\n'); }); text = '';
+    M = [new Map(), new Map()]; const sh = (k, i) => { if (!M[k].has(i)) { const s = g.createShader(k ? g.FRAGMENT_SHADER : g.VERTEX_SHADER); g.shaderSource(s, S[i]); g.compileShader(s); M[k].set(i, s); } return M[k].get(i); };
+    all = d.p.map(([v, f, b]) => { const p = g.createProgram(); g.attachShader(p, sh(0, v)); g.attachShader(p, sh(1, f)); for (const [i, n] of b) g.bindAttribLocation(p, i, n); link.call(g, p); return p; }); g.flush(); st = 1;
+    // if the page comes to rest before the lab asks again, the list is closed quietly once it is all built
+    const poll = () => { if (st !== 1) return; if (g.isContextLost() || all.every(p => g.getProgramParameter(p, par.COMPLETION_STATUS_KHR))) close(0); else timer = setTimeout(poll, 150); }; timer = setTimeout(poll, 150);
   };
-  const first = P.linkProgram = function (p) { if (P.linkProgram === first) P.linkProgram = link; if (!first.done) { first.done = 1; try { warm(this); } catch (e) { } } return link.call(this, p); };
+  const close = held => {
+    if (st !== 1) return; st = 2; clearTimeout(timer); const t = performance.now(); let ok = 0; for (const p of all) if (g.getProgramParameter(p, g.LINK_STATUS)) ok++; // asking for the result files it in the browser's cache
+    for (const p of all) g.deleteProgram(p); for (const m of M) for (const s of m.values()) g.deleteShader(s);
+    window.nxFirst = { lab, programs: all.length, ok, after: n, ms: Math.round(performance.now() - t1), ahead: Math.round(t - t1), held: held ? Math.round(performance.now() - t) : 0 }; if (ok) try { localStorage.setItem(K, JSON.stringify({ ...had(), [lab]: G[lab] })); } catch (e) { }
+  };
+  const safe = f => { try { f(); } catch (e) { st = 2; undraw(); } };
+  // The lab's first few programs go straight through, since it draws with them at once. The list follows its first drawing
+  // with the last of them, or a pause in the script. The next time the lab asks for a program it waits for whatever is left
+  // of the list, so nothing is built twice. If a lab asks for more at the start than is expected here, the list goes over
+  // then and the lab waits for it, as it did before.
+  const first = P.linkProgram = function (p) {
+    if (st === 2) { undraw(); if (P.linkProgram === first) P.linkProgram = link; return link.call(this, p); }
+    if (!g) { g = this; n = 1; D.forEach((k, i) => { P[k] = D1[i]; }); setTimeout(() => safe(hand), 400); }
+    else if (this === g) { if (st === 0 && ++n > E) safe(hand); if (st === 1) safe(() => close(1)); }
+    return link.call(this, p);
+  };
 })();
 // ===== end of the first visit helper
 // NX: one website. This one file runs the home page and every lab.

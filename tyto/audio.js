@@ -4,6 +4,7 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ss = (a, b, x) =
 const PROG = [[50, 57, 60, 64, 65], [46, 53, 57, 60, 62], [53, 57, 60, 64, 67], [48, 55, 57, 62, 64], [43, 53, 58, 62, 57], [53, 57, 62, 65, 60], [46, 53, 58, 62, 57], [45, 52, 57, 62, 64]];
 const PAT = [0, 2, 1, 3, 2, 0, 3, 1, 0, 3, 2, 1, 3, 2, 0, 2], BEAT = 60 / 66, CH = BEAT * 8;
 
+const FXM = {"tfan":[0.22,8.0,1],"wind":[8.58,9.0,1],"amb":[17.94,13.0,1],"servo":[31.3,5.4,1],"latch":[36.94,0.75],"gear":[37.81,1.5],"seal":[39.43,0.85],"whoosh":[40.4,0.95],"owl":[41.47,2.2],"relay":[43.79,0.28],"tires":[44.19,1.6],"up":[45.91,2.75],"down":[48.78,3.5],"chute":[52.4,3.0],"airbag":[55.52,0.85]};
 export function makeAudio(base) {
   let A = null, master, sfx, mus, scr, rev, dly, lpS, wind, windF, windG, noiseB, fanF, fanG, anM, anS, tdA, timer = 0, nextT = 0, ci = 0, inten = .25, key = 0;
   const bufs = {}, loading = {}, voices = {}, want = { sfx: true, mus: true, voice: false }, lv = { mus: 1, sfx: 1, duck: 1 };
@@ -13,7 +14,7 @@ export function makeAudio(base) {
     A = new (window.AudioContext || window.webkitAudioContext)();
     master = A.createDynamicsCompressor(); master.threshold.value = -11; master.knee.value = 10; master.ratio.value = 3; master.attack.value = .008; master.release.value = .28;
     const out = A.createGain(); out.gain.value = .95; master.connect(out); out.connect(A.destination);
-    sfx = A.createGain(); sfx.gain.value = 0; lpS = A.createBiquadFilter(); lpS.type = 'lowpass'; lpS.frequency.value = 18000; sfx.connect(lpS); lpS.connect(master);
+    sfx = A.createGain(); sfx.gain.value = 0; lpS = A.createBiquadFilter(); lpS.type = 'lowpass'; lpS.frequency.value = 18000; sfx.connect(lpS); lpS.connect(master); fx = window.NXP?.fx?.(A, sfx, base + 'fx.mp3', FXM, .8) || null;
     mus = A.createGain(); mus.gain.value = 0; mus.connect(master); scr = A.createGain(); scr.connect(mus);   // scr carries the built in score, the recorded songs go straight to mus
     // hall: decaying stereo noise as the impulse response
     const L = Math.floor(A.sampleRate * 3.8), ir = A.createBuffer(2, L, A.sampleRate);
@@ -54,6 +55,8 @@ export function makeAudio(base) {
   // ----- one shots -----
   function burst(o) { const n = A.currentTime + (o.at || 0), s = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain(); s.buffer = noiseB; s.loop = true; f.type = o.type || 'bandpass'; f.Q.value = o.q || .8; f.frequency.setValueAtTime(o.f0, n); f.frequency.exponentialRampToValueAtTime(o.f1 || o.f0, n + o.d); g.gain.setValueAtTime(.0001, n); g.gain.linearRampToValueAtTime(o.g, n + (o.a || .01)); g.gain.exponentialRampToValueAtTime(.0005, n + o.d); s.connect(f); f.connect(g); g.connect(o.to || sfx); s.start(n, Math.random() * 2); s.stop(n + o.d + .05); }
   function tone(o) { const n = A.currentTime + (o.at || 0), s = A.createOscillator(), g = A.createGain(); s.type = o.type || 'sine'; s.frequency.setValueAtTime(o.f0, n); s.frequency.exponentialRampToValueAtTime(o.f1 || o.f0, n + o.d); g.gain.setValueAtTime(.0001, n); g.gain.linearRampToValueAtTime(o.g, n + (o.a || .008)); g.gain.exponentialRampToValueAtTime(.0005, n + o.d); s.connect(g); g.connect(o.to || sfx); if (o.rev) g.connect(rev); s.start(n); s.stop(n + o.d + .05); }
+  // recorded one shots, by the name the page asks for: [sound, loudness, speed]
+  let fx = null; const RH = { gear: ['gear', 1.6, 1], whoosh: ['whoosh', 1.7, 1], tick: ['relay', 1, 1.1], chirp: ['tires', 1.7, 1.08], seal: ['seal', 1.5, 1], latch: ['latch', 1.5, 1], chute: ['chute', 1.8, 1], airbag: ['airbag', 1.7, 1] }, PK = { door: ['seal', 1.5, 1], gear: ['gear', 1.6, 1], tip: ['latch', 1.2, .9], bh: ['seal', 1.4, .9], fold: ['latch', 1.5, .9], pod: ['latch', 1.5, .8], mouth: ['', 0, 1, .4], sh: ['', 0, 1, .5] };
   const HITS = {
     chirp(k) { burst({ f0: 2300, f1: 900, d: .32, g: .3 * k, q: 3 }); tone({ f0: 82, f1: 38, d: .38, g: .55 * k }); burst({ type: 'lowpass', f0: 260, d: .5, g: .35 * k }); },
     gear(k) { tone({ f0: 140, f1: 70, d: .09, g: .3 * k, type: 'triangle' }); burst({ type: 'lowpass', f0: 900, f1: 300, d: .07, g: .3 * k }); tone({ f0: 110, f1: 60, d: .12, g: .34 * k, type: 'triangle', at: .22 }); burst({ type: 'lowpass', f0: 700, f1: 250, d: .09, g: .3 * k, at: .22 }); },
@@ -108,13 +111,14 @@ export function makeAudio(base) {
     song(k) { k = SONGS[k] ? k : null; if (k === song) return; song = k; if (A) apply(); },
     now() { return playing ? { k: playing.k, t: SONGS[playing.k].t, at: spot(playing) } : null; },
     stop() { if (A) A.suspend(); },
-    hit(n, k = 1, d) { if (!A || A.state !== 'running' || !want.sfx && n !== 'blip') return; try { HITS[n] && HITS[n](k, d); } catch (e) { } },
+    get rec() { return !!fx?.ok; }, parts(p) { if (A && A.state === 'running' && want.sfx) fx?.parts(p, PK); },
+    hit(n, k = 1, d) { if (!A || A.state !== 'running' || !want.sfx && n !== 'blip') return; if (want.sfx) { if (n === 'servo' && fx?.run('servo', 1.1 * k, d || .8, 1)) { fx.hit('latch', .8 * k, 1.15, 0, (d || .8) - .05); return; } const q = RH[n]; if (q && fx?.hit(q[0], q[1] * k, q[2] * (.96 + Math.random() * .08))) return; } try { HITS[n] && HITS[n](k, d); } catch (e) { } },
     say(text) { if (!synth || !want.voice || !text) return; try { synth.cancel(); const u = new SpeechSynthesisUtterance(text); if (brit) u.voice = brit; u.lang = brit ? brit.lang : 'en-GB'; u.rate = .96; u.pitch = 1; u.volume = .9; synth.speak(u); } catch (e) { } },
     // the light show tune. beatAt says where in the tune we are, in beats, or nothing when it is not playing
     beat(on) { if (!A) return; if (on && !bt) { bt = { n: 0, t0: A.currentTime + .15, g: A.createGain(), e: A.createGain(), id: 0 }; bt.g.gain.value = .62; bt.e.gain.value = .5; bt.g.connect(mus); { const d = A.createDelay(1), fb = A.createGain(); d.delayTime.value = .375; fb.gain.value = .34; bt.e.connect(d); d.connect(fb); fb.connect(d); fb.connect(mus); } bt.id = setInterval(beatPump, 90); beatPump(); apply(); } else if (!on && bt) { const q = bt; bt = null; clearInterval(q.id); q.g.gain.setTargetAtTime(0, A.currentTime, .15); q.e.gain.setTargetAtTime(0, A.currentTime, .15); setTimeout(() => { q.g.disconnect(); q.e.disconnect(); }, 1500); apply(); } },
     beatAt() { return bt && A.state === 'running' ? Math.max(0, (A.currentTime - bt.t0) * BPS) : undefined; },
     // an owl: two soft hoots and a longer one that trembles
-    owl() { if (!A || A.state !== 'running' || !want.sfx) return; const hoot = (at, d, f, v, tr) => { const n = A.currentTime + at, o = A.createOscillator(), o2 = A.createOscillator(), g = A.createGain(), q = A.createBiquadFilter(); o.type = 'sine'; o2.type = 'triangle'; for (const [w, m] of [[o, 1], [o2, 2.01]]) { w.frequency.setValueAtTime(f * .9 * m, n); w.frequency.linearRampToValueAtTime(f * m, n + d * .25); w.frequency.linearRampToValueAtTime(f * .88 * m, n + d); } q.type = 'lowpass'; q.frequency.value = 900; g.gain.setValueAtTime(.0001, n); g.gain.linearRampToValueAtTime(v, n + d * .22); if (tr) for (let i = 1; i < 9; i++) g.gain.linearRampToValueAtTime(v * (i % 2 ? .45 : .95), n + d * (.22 + i * .08)); g.gain.linearRampToValueAtTime(.0001, n + d); const b = A.createGain(); b.gain.value = .16; o.connect(g); o2.connect(b); b.connect(g); g.connect(q); q.connect(sfx); const w = A.createGain(); w.gain.value = .5; q.connect(w); w.connect(rev); o.start(n); o2.start(n); o.stop(n + d + .05); o2.stop(n + d + .05); }; hoot(.02, .3, 392, .5); hoot(.42, .22, 392, .42); hoot(.95, 1.1, 370, .55, 1); },
+    owl() { if (!A || A.state !== 'running' || !want.sfx) return; if (fx?.hit('owl', 1.7, 1, .35)) return; const hoot = (at, d, f, v, tr) => { const n = A.currentTime + at, o = A.createOscillator(), o2 = A.createOscillator(), g = A.createGain(), q = A.createBiquadFilter(); o.type = 'sine'; o2.type = 'triangle'; for (const [w, m] of [[o, 1], [o2, 2.01]]) { w.frequency.setValueAtTime(f * .9 * m, n); w.frequency.linearRampToValueAtTime(f * m, n + d * .25); w.frequency.linearRampToValueAtTime(f * .88 * m, n + d); } q.type = 'lowpass'; q.frequency.value = 900; g.gain.setValueAtTime(.0001, n); g.gain.linearRampToValueAtTime(v, n + d * .22); if (tr) for (let i = 1; i < 9; i++) g.gain.linearRampToValueAtTime(v * (i % 2 ? .45 : .95), n + d * (.22 + i * .08)); g.gain.linearRampToValueAtTime(.0001, n + d); const b = A.createGain(); b.gain.value = .16; o.connect(g); o2.connect(b); b.connect(g); g.connect(q); q.connect(sfx); const w = A.createGain(); w.gain.value = .5; q.connect(w); w.connect(rev); o.start(n); o2.start(n); o.stop(n + d + .05); o2.stop(n + d + .05); }; hoot(.02, .3, 392, .5); hoot(.42, .22, 392, .42); hoot(.95, 1.1, 370, .55, 1); },
     hush() { if (synth) try { synth.cancel(); } catch (e) { } },
     // st: { names, active (0..1), pw, lift, cruise (0..1), kt, dist (camera distance in aircraft lengths), space, key }
     tick(st) {
@@ -129,7 +133,7 @@ export function makeAudio(base) {
         else { g = .16 + .5 * p; r = .76 + .5 * p; }
         if (i > 0) g *= st.names[0] === 'rotor' ? .25 + .75 * st.cruise : .55;
         v.g.gain.setTargetAtTime(g * att, n, .18); v.s.playbackRate.setTargetAtTime(r, n, .25); });
-      const w = Math.pow(clamp(st.kt / 280), 1.5) * (1 - st.space); windG.gain.setTargetAtTime(.55 * w * st.active * clamp(att * 1.6), n, .3); windF.frequency.setTargetAtTime(380 + 1300 * w, n, .4); { const q = clamp(st.fan || 0) ** 1.3; fanG.gain.setTargetAtTime(.1 * q, n, .25); fanF.frequency.setTargetAtTime(380 + 700 * q, n, .3); }
+      const w = Math.pow(clamp(st.kt / 280), 1.5) * (1 - st.space); windG.gain.setTargetAtTime(.55 * w * st.active * clamp(att * 1.6), n, .3); windF.frequency.setTargetAtTime(380 + 1300 * w, n, .4); { const q = clamp(st.fan || 0) ** 1.3; fanG.gain.setTargetAtTime(.1 * q, n, .25); fanF.frequency.setTargetAtTime(380 + 700 * q, n, .3); if (fx?.ok) { fanG.gain.setTargetAtTime(.02 * q, n, .25); windG.gain.setTargetAtTime(.1 * w * st.active * clamp(att * 1.6), n, .3); fx.loop('tfan', .62 * q, .72 + .42 * q, .25); fx.loop('wind', 1.4 * w * (st.active > 0 ? 1 : 0), .74 + st.kt / 620, .3); fx.loop('amb', st.night && st.kt < 12 ? .42 : 0, 1, .9); } }
       lpS.frequency.setTargetAtTime(st.space > .5 ? 320 : 18000, n, .6);
     }
   };

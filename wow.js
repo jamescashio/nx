@@ -58,3 +58,36 @@
   if (window.NX && NX.watch) NX.watch(v => { on = v; R.classList.toggle('wow', v); if (!v && seen) raceShow(); });
   window.NXW = { race: raceGo, show: raceShow, measure };
 })();
+// >>> pass map
+// ===== where a real rotor and a real battery have to land for Talos to do its job. The lines and sums are fitted to the Talos lab's own model =====
+window.nxPass = root => {
+  // miles out with a ton and home empty, for a rotor of r lb and a battery that gives w Wh a kg on the trip, 15% kept back
+  const LB = .45359237, Q = [-2.22042, .046103, -.000519112, -1.45989e-5], miles = (r, w) => Q[0] + Q[1] * w + Q[2] * r + Q[3] * r * w, need = (r, m = 10) => (m - Q[0] - Q[2] * r) / (Q[1] + Q[3] * r);
+  const nf = v => Math.round(v).toLocaleString('en-US'), lb = v => `${nf(v)} lb (${nf(v * LB)} kg)`, wh = v => `${nf(v * LB)} Wh a lb (${nf(v)} Wh a kg)`;
+  const P = [['What is on sale today', 235, 284], ['Today’s cell, a 180 lb rotor', 180, 284], ['As drawn', 135, 320], ['NASA’s rotor, today’s cell', 304, 284]], R0 = 120, R1 = 340, W0 = 260, W1 = 340, S = { r: P[0][1], w: P[0][2] };
+  root.innerHTML = `<div class="pmg"><svg role="img" aria-label="Map of rotor weight against battery. In the gold area Talos carries a ton 10 miles and gets home."></svg></div><div class="pmc"><p class="pmr" aria-live="polite"><b></b><span></span></p><label>Rotor, all four blades with hubs and mast<output></output><input type="range" min="${R0}" max="${R1}" step="1"></label><label>What the finished battery gives on the trip<output></output><input type="range" min="${W0}" max="${W1}" step="1"></label><div class="pmb">${P.map((p, i) => `<button type="button" data-i="${i}">${p[0]}</button>`).join('')}</div></div>`;
+  const svg = root.querySelector('svg'), [ir, iw] = root.querySelectorAll('input'), [or, ow] = root.querySelectorAll('output'), big = root.querySelector('.pmr b'), sub = root.querySelector('.pmr span'), bs = [...root.querySelectorAll('button')]; let X, Y, bx;
+  const draw = () => {
+    const w = Math.max(300, svg.clientWidth || 600), sm = w < 520, h = sm ? 340 : Math.min(470, w * .66), l = sm ? 46 : 62, b = sm ? 50 : 56, t = 12, r = 12, fs = sm ? 13 : 15; svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.style.height = h + 'px'; bx = { l, r: w - r, t, b: h - b };
+    X = v => l + (v - R0) / (R1 - R0) * (w - l - r); Y = v => h - b - (v - W0) / (W1 - W0) * (h - b - t);
+    const pt = (r, v) => `${X(r).toFixed(1)} ${Y(v).toFixed(1)}`, tx = (x, y, s, c = '', a = 'start') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${a}" font-size="${fs}" class="${c}">${s}</text>`;
+    const edge = m => { const a = []; for (let r = R0; r <= R1; r += 20) a.push(pt(r, need(r, m))); return a.join('L'); };
+    svg.innerHTML = `<path class="z1" d="M${pt(R0, W0)}L${pt(R1, W0)}L${pt(R1, W1)}L${pt(R0, W1)}z"/><path class="z2" d="M${edge(10)}L${pt(R1, W1)}L${pt(R0, W1)}z"/><path class="ln" d="M${edge(9.5)}M${edge(11)}"/>`
+      + tx(X(R1) - 12, Y(334), sm ? 'A ton, 10 miles and home' : 'Carries the ton 10 miles and gets home', 't2', 'end') + tx(X(R0) + 12, Y(262.5), 'Falls short of 10 miles', 't1')
+      + `<rect class="sale" x="${X(188).toFixed(1)}" y="${Y(290).toFixed(1)}" width="${(X(283) - X(188)).toFixed(1)}" height="${(Y(277) - Y(290)).toFixed(1)}" rx="4"/>` + tx(X(230), Y(277) + 18, 'On sale today', 't1', 'end') + `<path class="nasa" d="M${pt(304, W0)}L${pt(304, 331)}"/>` + `<circle class="dr" cx="${X(135)}" cy="${Y(320)}" r="5"/>` + tx(X(135) + 10, Y(320) + 5, 'As drawn', 't2')
+      + tx(X(304) - 6, Y(325), 'NASA’s sum', 't2', 'end') + [150, 200, 250, 300].map(v => tx(X(v), h - b + 20, v + (v === 150 ? ' lb' : ''), 'ax', 'middle')).join('') + tx((X(R0) + X(R1)) / 2, h - 8, 'Rotor weight', 'ax', 'middle') + [260, 280, 300, 320, 340].map(v => tx(l - 8, Y(v) + (v === 340 ? 11 : 5), nf(v * LB), 'ax', 'end')).join('') + (sm ? '' : `<text transform="translate(16 ${(t + h - b) / 2}) rotate(-90)" text-anchor="middle" font-size="${fs}" class="ax">Battery, Wh a lb</text>`)
+      + `<g class="me"><path/><circle r="11"/></g>`; put();
+  };
+  const put = () => {
+    const m = miles(S.r, S.w), n = need(S.r), far = S.w >= n - .3; ir.value = S.r; iw.value = S.w; or.textContent = lb(S.r); ow.textContent = wh(S.w); root.dataset.s = far ? 1 : 0;
+    big.textContent = `${far ? 'Passes' : 'Short'}: a ton, ${m.toFixed(1)} miles (${(m * 1.609344).toFixed(1)} km) out`;
+    const ok = (S.w - 263.3) / .11116; // the heaviest rotor this battery can still take the full 10 miles
+    sub.textContent = far ? 'It gets home with 15% of the battery still there. Ten miles (16 km) is the mark.' : `With this rotor the battery has to give ${wh(n)}. ${ok < 90 ? 'No rotor is light enough to fix that alone.' : `Or keep this battery and take ${lb(Math.max(1, S.r - ok))} off the rotor.`}`;
+    bs.forEach((b, i) => b.setAttribute('aria-pressed', P[i][1] === S.r && P[i][2] === S.w)); if (!X) return; const g = svg.querySelector('.me'); g.children[0].setAttribute('d', `M${X(S.r)} ${bx.b}V${Y(S.w)}H${bx.l}`); g.children[1].setAttribute('cx', X(S.r)); g.children[1].setAttribute('cy', Y(S.w));
+  };
+  const at = e => { const q = svg.getBoundingClientRect(), k = svg.viewBox.baseVal, x = (e.clientX - q.left) * k.width / q.width, y = (e.clientY - q.top) * k.height / q.height, c = (v, a, b) => Math.round(Math.max(a, Math.min(b, v))); S.r = c(R0 + (x - bx.l) / (bx.r - bx.l) * (R1 - R0), R0, R1); S.w = c(W0 + (bx.b - y) / (bx.b - bx.t) * (W1 - W0), W0, W1); put(); };
+  svg.addEventListener('pointerdown', e => { svg.setPointerCapture(e.pointerId); at(e); }); svg.addEventListener('pointermove', e => { if (e.buttons && svg.hasPointerCapture(e.pointerId)) at(e); });
+  ir.addEventListener('input', () => { S.r = +ir.value; put(); }); iw.addEventListener('input', () => { S.w = +iw.value; put(); }); root.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) { [, S.r, S.w] = P[b.dataset.i]; put(); } });
+  put(); draw(); let lw = 0; new ResizeObserver(() => { if (svg.clientWidth !== lw) { lw = svg.clientWidth; draw(); } }).observe(svg);
+};
+if (document.getElementById('npm')) window.nxPass(document.getElementById('npm'));

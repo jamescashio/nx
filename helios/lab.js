@@ -525,6 +525,7 @@ const on1 = (id, v) => { if (($(id).getAttribute('aria-pressed') === 'true') !==
 async function ask(text) {
   { const n = window.NXU?.ask(text); if (n) { $('askR').textContent = n; askOn(false); return ''; } }
   const q = ' ' + text.toLowerCase().replace(/[^a-z0-9 ]+/g, ' ') + ' ', has = (...w) => w.some(x => q.includes(x)), open = !has('close', 'shut'), O = open ? 'Opening' : 'Closing'; let m;
+  if (has('cost', 'price', 'cheap', 'expensive')) { const r = document.querySelector('nx-rival'), m = r?.closest('section')?.dataset.s; if (m) { await setMode(m); setTimeout(() => r.scrollIntoView({ block: 'start' }), 60); } return window.NXU.cost(); }
   if (has('reveal')) { await showM(); askOn(false); startAct(ACTS.indexOf(FILM)); return 'Lights down.'; }
   { const scene = async (n, say) => { await setMode('safe'); startAct(ACTS.findIndex(x => x.n === n)); return say; };
     if (has('oxygen', 'mask', 'decompress')) return scene('Lose cabin pressure', 'A mask comes out of every armrest. Pull it to your face and breathe.'); if (has('cabin pressure', 'pressuriz', 'pressuris')) return scene('Breathe easy up high', 'The cabin never feels higher than 8,000 feet.');

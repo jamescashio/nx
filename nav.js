@@ -68,7 +68,7 @@
     zephyr: ['LMuY2WRYSQnwPYpL8iqvSf', 'Zephyr', 'Teaches at nine g', '#ff7183', '#c4203a'],
     helios: ['MZYXVkCi6sMsWSXPcyraN7', 'Pegasus', 'Smooth air, seven seats', '#ffc552', '#9a5b00'],
     tyto: ['8xYP4pQGBg1rgG4G8Uwtia', 'Tyto', 'Quiet as an owl', '#bba9ff', '#6247c8'],
-    orion: ['HK545LpFXErxfojKnrbpMN', 'Orion', 'Parks over the truck', '#6aa5ff', '#1f5bc9'],
+    orion: ['HK545LpFXErxfojKnrbpMN', 'Pelican', 'Parks over the truck', '#6aa5ff', '#1f5bc9'],
     talos: ['TvKTaLfcFQBcV7mhtsdQZs', 'Talos', 'Lifts a ton', '#f59a68', '#a8461a'],
     chiron: ['UbDGf3TKLGSYCwGqf4cSuB', 'Chiron', 'The flying ambulance', '#46dca0', '#08724a']
   }, LAB = FLEET, KEYS = Object.keys(FLEET), ANY = KEYS.join('|'), HOW = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'][KEYS.length] || KEYS.length;

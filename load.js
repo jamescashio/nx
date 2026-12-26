@@ -4,7 +4,7 @@
   const NAMES = {
     helios: ['Pegasus', 'Πήγασος', 'The winged horse', 'He carried a hero on his back, and later he carried the lightning for Zeus.', 'Ours carries up to seven, and the lightning does the work.'],
     tyto: ['Tyto', 'Τυτώ', 'The night owl', 'Not a god this time. It is the old Greek word for the night owl, and it copies the call. Barn owls still carry it as their scientific name.', 'A silent hunter, for the quietest aircraft here.'],
-    orion: ['Orion', 'Ὠρίων', 'The giant hunter', 'In one telling his father was Poseidon, who gave him the power to walk on the sea. When he died, he was set among the stars.', 'Ours stands over a truck, and leaves with the cargo.'],
+    orion: ['Pelican', 'Πελεκάν', 'The bird with the pouch', 'The Greeks called it pelekan, after their word for an axe, for that great bill. It scoops up its catch in the pouch underneath.', 'Ours scoops two cargo boxes off a truck, and flies away with them.'],
     talos: ['Talos', 'Τάλως', 'The bronze guardian', 'Hephaestus forged this bronze giant to guard Crete. He circled the island three times a day and threw boulders at pirates.', 'Ours also lifts heavy things, but is a good deal more polite.'],
     chiron: ['Chiron', 'Χείρων', 'The healer', 'Most centaurs were trouble. This one was wise and kind, and he taught medicine to Asclepius, whom the Greeks made their god of healing.', 'There was never going to be another name for the ambulance.'],
     zephyr: ['Zephyr', 'Ζέφυρος', 'The west wind', 'Zephyrus was the gentlest of the four winds, and the one who brought the spring.', 'Nine g is not gentle. But something had to teach it manners.']

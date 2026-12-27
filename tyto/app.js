@@ -31,7 +31,7 @@ const seg = (id, fn) => qa('#' + id + ' button').forEach(b => b.addEventListener
 const CB = '#3578FF', CO = '#f08a3c', CG = '#2fb872', CY = '#d9a441', CGY = '#8a93a1', CH = '#a78bfa';
 
 // ---------- scenes ----------
-let R; try { R = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', logarithmicDepthBuffer: true }); } catch (e) { $('boot').lastChild.textContent = 'This page needs WebGL, which is switched off or missing in this browser. The numbers beside it still work.'; }
+let R; try { R = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', logarithmicDepthBuffer: true }); } catch (e) { $('boot').classList.add('halt'); $('boot').lastChild.textContent = 'This page needs WebGL, which is switched off or missing in this browser. The numbers beside it still work.'; }
 const GLOK = !!R, cam = new THREE.PerspectiveCamera(32, 1, .1, 60000), S1 = new THREE.Scene(), S2 = new THREE.Scene(), S3 = new THREE.Scene(), S4 = new THREE.Scene(), rig = new THREE.Group(); rig.rotation.order = 'YZX';
 let gates = null, post = null, craft = null, H = null, world = null, flight = null, flock = null, chute = null, sun3, hemi3, air = null, airF = null, pol = null, polP = null, ringG = null, ball = null, waves = [], plum = null, irOn = false;
 const st = { t: 0, th: null, dim: 0, gear: 1, door: 0, bh: 0, sky: 0, seen: 0, ctlA: 0, fan: 0, x: 0, ex: 0, hum: 0 }, g = { gear: 1, door: 0, bh: 0, sky: 0, seen: 0, ctlA: 0, fan: 0, x: 0, ex: 0 };

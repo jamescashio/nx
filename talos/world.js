@@ -15,15 +15,15 @@ export const LAND = {
   isles: [[2400, 1300, 330], [-2300, 1500, 420], [3600, 900, 180], [-900, 1250, 90]]
 };
 const SCENES = {
-  day: { n: 'Daylight', top: '#2a67bd', mid: '#79b3ea', hor: '#dcebf7', gnd: '#5f8291', sun: [128, 46], sunCol: '#fff6e6', sunI: 3.1, hemi: [0xdfeeff, 0x6f8a78, 1.0], fog: '#bfd6ec', fogD: [900, 12500], exp: 1.0, cloud: 1, lit: 0, env: .95, cc: [1.22, 1.22, 1.24], cs: [.6, .67, .8], sk: 7 },
-  sunset: { n: 'Sunset', top: '#18295c', mid: '#5c5aa0', hor: '#ff9d5e', gnd: '#2a3350', sun: [208, 6.5], sunCol: '#ffb070', sunI: 2.5, hemi: [0xd4c2ee, 0x5a566a, 1.5], fog: '#c98f7c', fogD: [800, 11500], exp: 1.12, cloud: .9, lit: .45, env: .85, cc: [1.55, .86, .52], cs: [.36, .3, .46], sk: 9 },
-  night: { n: 'Night', top: '#02050d', mid: '#08122a', hor: '#182a52', gnd: '#04070d', sun: [62, 38], sunCol: '#a9bfff', sunI: 1.25, hemi: [0x7890c8, 0x141c30, .7], fog: '#0a1326', fogD: [900, 10000], exp: 1.3, cloud: .25, lit: 1, env: .8, cc: [.2, .25, .36], cs: [.05, .07, .13], sk: 1.6 }
+  day: { n: 'Daylight', top: '#2a67bd', mid: '#79b3ea', hor: '#dcebf7', gnd: '#5f8291', sun: [128, 46], sunCol: '#fff6e6', sunI: 3.1, hemi: [0xdfeeff, 0x6f8a78, 1.0], fog: '#bfd6ec', fogD: [260, 11000], exp: 1.0, cloud: 1, lit: 0, env: .95, cc: [1.22, 1.22, 1.24], cs: [.6, .67, .8], sk: 7 },
+  sunset: { n: 'Sunset', top: '#18295c', mid: '#5c5aa0', hor: '#ff9d5e', gnd: '#2a3350', sun: [208, 6.5], sunCol: '#ffb070', sunI: 2.5, hemi: [0xd4c2ee, 0x5a566a, 1.5], fog: '#c98f7c', fogD: [260, 10200], exp: 1.12, cloud: .9, lit: .45, env: .85, cc: [1.55, .86, .52], cs: [.36, .3, .46], sk: 9 },
+  night: { n: 'Night', top: '#02050d', mid: '#08122a', hor: '#182a52', gnd: '#04070d', sun: [62, 38], sunCol: '#a9bfff', sunI: 1.25, hemi: [0x7890c8, 0x141c30, .7], fog: '#0a1326', fogD: [500, 9600], exp: 1.3, cloud: .25, lit: 1, env: .8, cc: [.2, .25, .36], cs: [.05, .07, .13], sk: 1.6 }
 };
 export const SCENE_NAMES = Object.entries(SCENES).map(([k, v]) => [k, v.n]);
 
 function drawSky(c, W, H, P) {
   const g = c.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, P.top); g.addColorStop(.3, P.mid); g.addColorStop(.495, P.hor); g.addColorStop(.505, P.gnd); g.addColorStop(1, P.gnd);
+  g.addColorStop(0, P.top); g.addColorStop(.3, P.mid); g.addColorStop(.488, P.hor); g.addColorStop(.4985, P.fog); g.addColorStop(.507, P.fog); g.addColorStop(.525, P.gnd); g.addColorStop(1, P.gnd);
   c.fillStyle = g; c.fillRect(0, 0, W, H);
   const su = (P.sun[0] / 360 + .5) % 1 * W, sv = (1 - (P.sun[1] / 180 + .5)) * H;
   for (const dx of [-W, 0, W]) {

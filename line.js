@@ -5,6 +5,7 @@ const cv = document.createElement('canvas'); cv.className = 'sky'; cv.setAttribu
 const GL = { antialias: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: !window.nxForce, alpha: false };
 
 // where each one stands on the ramp (metres, camera at the origin looking down the ramp), its heading, scale and painted name
+const clamp2 = (v, a, b) => v < a ? a : v > b ? b : v;
 const CAMY = 6.9, F = 3528, SPOT = {
   zephyr: { p: [-4.6, -39.5], yaw: -.42, s: 1, label: [-5.6, -33.4, 7.2, .0] },
   helios: { p: [2.2, -69], yaw: -.36, s: 1, label: [2.7, -59.4, 8.6, .0] },
@@ -69,6 +70,8 @@ function place(p) {
   if (!high) for (const n of LIST) { const c = fleet[n]; if (c && c.root.visible && p > .3 && !(Math.abs(p - ORDER.indexOf(n) - 1) < .5) && c.root.position.distanceTo(o.pos) < Math.max(c.size.x, c.size.z) * .82) c.root.visible = false; if (small && c && c.root.visible && p > .6 && p < 6.6) { const s = fleet[ORDER[clamp(Math.round(p), 1, 6) - 1]]; if (s && s !== c && n !== 'orion' && c.root.position.distanceTo(o.pos) < s.root.position.distanceTo(o.pos) * 1.05) c.root.visible = false; } }
   // look around by dragging; a little drift with the mouse
   const dx = drag.x, dy = drag.y; if (dx || dy) { tmp.copy(o.pos).sub(o.aim); tmp.applyAxisAngle(Y, -dx * 1.9); const rr = tmp.length(), e = clamp(Math.asin(tmp.y / rr) + dy * .8, high ? -.4 : .02, 1.2), xz = Math.hypot(tmp.x, tmp.z) || 1; tmp.set(tmp.x / xz * Math.cos(e) * rr, Math.sin(e) * rr, tmp.z / xz * Math.cos(e) * rr); o.pos.copy(o.aim).add(tmp); if (!high) o.pos.y = Math.max(.6, o.pos.y); }
+  // on a narrow screen the first view crops its sides: slide the painted names in, so TYTO and TALOS stay whole
+  if (rampM) { const hv = !small && !high && p < .9, th = Math.tan(o.fov * PI / 360) * W / H, kn = 1 - ss(.30, .86, p); LIST.forEach((n, i) => { const l = SPOT[n].label, v = rampM.uniforms.nm.value[i], out = hv && Math.abs(l[0] / -l[1] / th - o.sx) + l[2] * .27 / -l[1] / th > .97, z = -l[1] - (out && n === 'talos' ? 8 : 0), m = l[2] * .27; v.x = out ? mix(l[0], clamp2(l[0], (o.sx - .97) * th * z + m, (o.sx + .97) * th * z - m), kn) : l[0]; v.y = out ? mix(l[1], -z, kn) : l[1]; }); }
   cam.position.copy(o.pos); cam.up.set(0, 1, 0); cam.lookAt(o.aim); cam.fov = o.fov; cam.aspect = W / H; cam.updateProjectionMatrix(); cam.projectionMatrix.elements[8] += o.sx; cam.projectionMatrix.elements[9] += o.sy; cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); cam.updateMatrixWorld();
   const td = curve(TOD, p); setTime(td); bakeEnv(td); return p;
 }

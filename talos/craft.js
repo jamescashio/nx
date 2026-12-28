@@ -33,7 +33,7 @@ const nameTex = (p, ver = VERN.A) => ctex(2048, 620, (c, w, h) => { c.clearRect(
 // blades bend and cone in the shader, so thousands of points move for free
 export const FOLDZ = .62; // how far out from the mast each blade folds, in metres
 export const flexU = { uF: { value: new THREE.Vector2() } };
-const bend = m => { m.onBeforeCompile = s => { s.uniforms.uF = flexU.uF; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform vec2 uF;').replace('#include <begin_vertex>', '#include <begin_vertex>\n{float r=length(transformed.xz);transformed.y+=uF.x*r+uF.y*r*r/4.8;}'); }; return m; };
+const bend = m => { m.onBeforeCompile = s => { s.uniforms.uF = flexU.uF; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform vec2 uF;').replace('#include <begin_vertex>', '#include <begin_vertex>\n{float r=length(transformed.xz);transformed.y+=uF.x*r+uF.y*r*r/4.8;}'); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight=min(outgoingLight,vec3(3.2));   // a glint on a blade edge stays a line, not a row of dots\n#include <opaque_fragment>'); }; return m; };
 function bladeGeo(dir) {
   const rows = []; const at = (r, c, tc, tw, sx = 0) => rows.push([.25 * c + sx, 0, r, c, tc, tw]);
   at(.5874, .078, .66, 11); at(.62, .084, .60, 11); at(.70, .102, .47, 11); at(.84, .135, .3, 10.5); at(1.1, .172, .19, 10); at(1.6, .17, .15, 9); at(2.4, .163, .13, 7); at(3.2, .156, .12, 5); at(3.9, .15, .11, 3.2); at(4.25, .142, .10, 2.3, -.006); at(4.5, .125, .095, 1.6, -.03); at(4.68, .098, .09, 1, -.075); at(4.8, .045, .085, .6, -.135);

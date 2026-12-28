@@ -1,4 +1,4 @@
-// NX Works Flight Studio · sound: recorded engine loops, synthesized wind and one shots, and a generative score
+// NX Cashio Flight Studio · sound: recorded engine loops, synthesized wind and one shots, and a generative score
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 // Chords as MIDI notes, low to high. Two four bar halves in D minor and its relatives.
 const PROG = [[50, 57, 60, 64, 65], [46, 53, 57, 60, 62], [53, 57, 60, 64, 67], [48, 55, 57, 62, 64], [43, 53, 58, 62, 57], [53, 57, 62, 65, 60], [46, 53, 58, 62, 57], [45, 52, 57, 62, 64]];

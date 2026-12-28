@@ -1,4 +1,4 @@
-// HDR buffer, bloom and filmic curve, plus the mission maths, from the NX Works Flight Studio
+// HDR buffer, bloom and filmic curve, plus the mission maths, from the NX Cashio Flight Studio
 import { THREE, TAU, clamp, lerp, sstep } from './kit.js';
 // on while the main picture is drawn: lit screen skin marks itself in alpha so the corner shading skips it
 export const GLOWA = { value: 0 };

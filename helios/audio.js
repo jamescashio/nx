@@ -1,4 +1,4 @@
-// NX Works Flight Studio · sound: recorded engine loops, synthesized wind and one shots, and a generative score
+// NX Cashio Flight Studio · sound: recorded engine loops, synthesized wind and one shots, and a generative score
 import { VO } from './vo.js';
 import { HIT, LOOP, TRACK, SONG } from './share.js';
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };

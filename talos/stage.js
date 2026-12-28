@@ -1,4 +1,4 @@
-// Studio and mirror floor, shared with the NX Works Laminar Lab and Silent Lab
+// Studio and mirror floor, shared with the NX Cashio Laminar Lab and Silent Lab
 import { THREE, TAU, ctex, lerp, clamp, sstep } from './kit.js';
 export const M0 = (c, o) => new THREE.MeshStandardMaterial({ color: c, ...o }), glow = (r, g, b) => new THREE.MeshBasicMaterial({ color: new THREE.Color(r, g, b) });
 const mir = { rt: null, cam: new THREE.PerspectiveCamera(), u: { tR: { value: null }, uTM: { value: new THREE.Matrix4() }, uRk: { value: 0 }, uRg: { value: 0 }, uRc: { value: new THREE.Color(1, 1, 1) } } };

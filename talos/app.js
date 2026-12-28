@@ -845,7 +845,7 @@ async function ask(text) {
   const showM = async () => { if (mode !== 'show') await setMode('show'); else if (act) stopAct(true); }, tg1 = (k, v) => { const b = qa('#tg button').find(x => x.dataset.k === k); if (b && (b.getAttribute('aria-pressed') === 'true') !== v) b.click(); }, ck = (id, v) => { if (on(id) !== v) $(id).click(); };
   if (has('reveal', 'film', 'movie', 'watch the lift')) { if (!GL) return 'The film needs the 3D picture, and this browser is not drawing it.'; askOn(false); startFilm(); return 'Lights down.'; }
   if (has(' tour')) { askOn(false); if (!gt) $('tourA').click(); return 'Here is the tour.'; }
-  if (has('who are you', 'your name', 'what are you')) return 'I am Talos, an uncrewed flying crane from cAshIo AI and NX Works.';
+  if (has('who are you', 'your name', 'what are you')) return 'I am Talos, an uncrewed flying crane from the NX Cashio Aeronautics Lab.';
   if (has('how far', 'what range', 'your range', 'how many miles')) { const R = P.reach(c); return R.over ? 'That load is more than I can lift in this version.' : `With ${lbs(c.kg)} on, I can go ${miles(R.rad)} out and come home empty.`; }
   if (has('how fast', 'top speed', 'how quick')) { if (!(c.kg > 0)) return `About ${nf(P.reach(c).top)} knots (${km(P.reach(c).top)}).`; const k = P.speedPick(c, MO.sling); return `${nf(k.kt)} knots (${km(k.kt)}) with this load ${P.podOn(c) ? 'in the pod' : 'on the bare hook'}.`; }
   if (has('how much can you lift', 'how much can it lift', 'how heavy a load', 'can you lift', 'what can you lift')) { const kg = 1000; return `I am drawn to lift ${lbs(kg)}. That is ${nf(P.ratio({ ...c, kg }), 2)} times what I weigh.`; }

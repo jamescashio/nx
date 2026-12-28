@@ -1,4 +1,4 @@
-// Pier 07 and the Tiger Point East Link work site, set into the NX Works bay.
+// Pier 07 and the Tiger Point East Link work site, set into the NX Cashio bay.
 import { batch } from './batch.js';
 import { THREE, TAU, ctex, rng } from './kit.js';
 export const PIER = [60, 3, 404], LINK = [1960, 3, 1240], SEAT = 1.12;

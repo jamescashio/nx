@@ -1,4 +1,4 @@
-// HDR buffer, bloom and filmic curve, plus the mission maths, from the NX Works Flight Studio
+// HDR buffer, bloom and filmic curve, plus the mission maths, from the NX Cashio Flight Studio
 import { THREE, TAU, clamp, lerp, sstep } from './kit.js';
 export const makePost = renderer => { try { if (!renderer.extensions.has('EXT_color_buffer_float') && !renderer.extensions.has('EXT_color_buffer_half_float')) return null;
   const HF = THREE.HalfFloatType, dt = () => { const d = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType); d.minFilter = d.magFilter = THREE.NearestFilter; return d; }, rt = new THREE.WebGLRenderTarget(4, 4, { type: HF, samples: 4, depthTexture: dt() }), mk = (o = {}) => new THREE.WebGLRenderTarget(4, 4, { type: HF, depthBuffer: false, ...o }), A = mk(), B = mk(), O = mk(), O2 = mk(); let V = null;

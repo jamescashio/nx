@@ -1,4 +1,4 @@
-// NX Works Flight Studio · the coast: airfield, bay, launch pier, bridge, city, islands, sky
+// NX Cashio Flight Studio · the coast: airfield, bay, launch pier, bridge, city, islands, sky
 import { THREE, TAU, D2R, clamp, lerp, sstep, rng, ctex } from './kit.js';
 
 export const SPOT = {

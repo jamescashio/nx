@@ -1,4 +1,4 @@
-// Aero-X3 lab, built on the NX Works Flight Studio modeling kit (lofted hulls, airfoil wings, ducts, scimitar props, gear, liveries)
+// Aero-X3 lab, built on the NX Cashio Flight Studio modeling kit (lofted hulls, airfoil wings, ducts, scimitar props, gear, liveries)
 import * as THREE from '../../talos/three.module.min.js';
 export { THREE };
 export const TAU = Math.PI * 2, D2R = Math.PI / 180;
@@ -45,7 +45,7 @@ function paintBody(c, W, H, p, reg, bump) {
     if (!bump) {
       c.fillStyle = p.b; c.fillRect(W * .225, h * .44, 16, 5);
       const txt = (s, u, f, font, col) => { c.save(); c.translate(W * u, h * f); c.scale(side ? 1 : -1, 1); c.fillStyle = col; c.font = font; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s, 0, 0); c.restore(); };
-      txt(reg, .8, .3, '700 56px Inter,Arial,sans-serif', p.dark); txt('NX WORKS', .34, .3, '800 42px Inter,Arial,sans-serif', p.a); txt('cAshIo AI AERONAUTICS LABORATORY', .34, .385, '600 13px Inter,Arial,sans-serif', p.dark);
+      txt(reg, .8, .3, '700 56px Inter,Arial,sans-serif', p.dark); txt('NX CASHIO', .34, .3, '800 42px Inter,Arial,sans-serif', p.a); txt('cAshIo AI AERONAUTICS LABORATORY', .34, .385, '600 13px Inter,Arial,sans-serif', p.dark);
       txt('RESCUE', .245, .15, '700 12px Inter,Arial,sans-serif', p.b); txt('LIFT HERE', .52, .56, '600 10px Inter,Arial,sans-serif', 'rgba(20,40,70,.75)'); txt('NO STEP', .68, .14, '600 10px Inter,Arial,sans-serif', 'rgba(20,40,70,.75)'); txt('EXPERIMENTAL', .245, .75, '700 13px Inter,Arial,sans-serif', p.dark);
       c.save(); c.translate(W * .6, h * .3); c.fillStyle = p.a; c.beginPath(); c.arc(0, 0, 26, 0, TAU); c.fill(); c.fillStyle = p.base; c.beginPath(); c.arc(0, 0, 18, 0, TAU); c.fill(); c.fillStyle = p.b; c.beginPath(); c.moveTo(-9, 8); c.lineTo(0, -11); c.lineTo(9, 8); c.lineTo(0, 3); c.closePath(); c.fill(); c.restore();
     }

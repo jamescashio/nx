@@ -1,4 +1,4 @@
-// Studio, mirror floor and wind tunnel, shared with the NX Works Laminar Lab
+// Studio, mirror floor and wind tunnel, shared with the NX Cashio Laminar Lab
 import { THREE, TAU, ctex, lerp, clamp, sstep } from './kit.js';
 import { LE, TE, SP, ZK, Z0 } from './shape.js';
 export const M0 = (c, o) => new THREE.MeshStandardMaterial({ color: c, ...o }), glow = (r, g, b) => new THREE.MeshBasicMaterial({ color: new THREE.Color(r, g, b) });

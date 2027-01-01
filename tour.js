@@ -6,7 +6,7 @@ const STOPS = [
   { n: 'tyto', t: 'Tyto', p: 'The fans hide on top of the wing. From below you would hear about as much as in a library.', f: [['38 dBA', 'from 250 ft (76 m) below, likely 37 to 43'], ['436 ft', 'takeoff roll (133 m)']], a: UP + 'tyto/index.html' },
   { n: 'orion', t: 'Pelican', p: 'It stands on four tall legs so the truck can drive right under it and trade two boxes.', f: [['3 min 20 s', 'to swap both boxes'], ['38,000 lb', 'of cargo (17,237 kg)']], a: UP + 'orion/index.html' },
   { n: 'talos', t: 'Talos', p: 'Two rotors, four feet and nobody on board. It picks up a ton and sets it where you point.', f: [['2,205 lb', 'lifted (1,000 kg)'], ['661 lb', 'its own weight (300 kg)']], a: UP + 'talos/index.html' },
-  { n: 'chiron', t: 'Chiron Four', p: 'A hospital bed, two medics, and a rotor that spins free in cruise. It lands beside you and leaves for the hospital.', f: [['280 kt', 'in cruise (519 km/h)'], ['306 NM', 'with a patient aboard (567 km)']], a: UP + 'chiron/index.html' } ];
+  { n: 'chiron', t: 'Chiron Four', p: 'A hospital bed, two medics, and a rotor that spins free in cruise. It lands beside you and leaves for the hospital.', f: [['300 kt', 'in cruise (556 km/h)'], ['318 NM', 'with a patient aboard (589 km)']], a: UP + 'chiron/index.html' } ];
 // one more aircraft can join from its own page
 if (window.NX7) STOPS.push({ ...window.NX7.stop, a: UP + NX7.k + '/index.html' });
 const X = STOPS.length - 6, N = 8 + X;

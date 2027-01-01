@@ -2,7 +2,7 @@
 // 1. A way home and a menu of the whole fleet, on the pages whose own header has neither. 2. The next aircraft on the line, at the end of the panel.
 // 3. Zoom, reset and full screen down the right side, where a page lacks them. 4. A logbook: which aircraft this visitor has walked round.
 (() => {
-  const D = document, FLEET = { helios: ['Pegasus', 'Smooth air, seven seats', '#ffc552'], tyto: ['Tyto', 'Quiet as an owl', '#bba9ff'], orion: ['Pelican', 'Parks over the truck', '#6aa5ff'], talos: ['Talos', 'Lifts a ton', '#f59a68'], chiron: ['Chiron Four', 'The 280 knot ambulance', '#46dca0'], zephyr: ['Zephyr', 'Teaches at nine g', '#ff7183'], bronte: ['Bronte', 'Faster than her own thunder', '#5ce4f2'] };
+  const D = document, FLEET = { helios: ['Pegasus', 'Smooth air, seven seats', '#ffc552'], tyto: ['Tyto', 'Quiet as an owl', '#bba9ff'], orion: ['Pelican', 'Parks over the truck', '#6aa5ff'], talos: ['Talos', 'Lifts a ton', '#f59a68'], chiron: ['Chiron Four', 'The 300 knot ambulance', '#46dca0'], zephyr: ['Zephyr', 'Teaches at nine g', '#ff7183'], bronte: ['Bronte', 'Faster than her own thunder', '#5ce4f2'] };
   const KEYS = Object.keys(FLEET), at = new RegExp(`/(${KEYS.join('|')})/(?:index\\.html)?$`), me = at.exec(location.pathname)?.[1]; if (!me) return;
   const $ = (s, r = D) => r.querySelector(s), make = h => { const t = D.createElement('template'); t.innerHTML = h.trim(); return t.content.firstChild; }, fly = k => `../img/fly-${k}.webp`, svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
   // the logbook lives in this browser and goes nowhere else

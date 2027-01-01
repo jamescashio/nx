@@ -27,7 +27,7 @@
     tyto: ['8xYP4pQGBg1rgG4G8Uwtia', 'Tyto', 'Quiet as an owl', '#bba9ff', '#6247c8'],
     orion: ['HK545LpFXErxfojKnrbpMN', 'Pelican', 'Parks over the truck', '#6aa5ff', '#1f5bc9'],
     talos: ['TvKTaLfcFQBcV7mhtsdQZs', 'Talos', 'Lifts a ton', '#f59a68', '#a8461a'],
-    chiron: ['UbDGf3TKLGSYCwGqf4cSuB', 'Chiron Four', 'The 280 knot ambulance', '#46dca0', '#08724a'],
+    chiron: ['UbDGf3TKLGSYCwGqf4cSuB', 'Chiron Four', 'The 300 knot ambulance', '#46dca0', '#08724a'],
     ...(J?.k ? { [J.k]: J.fleet } : {})
   }, LAB = FLEET, KEYS = Object.keys(FLEET), ANY = KEYS.join('|'), HOW = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'][KEYS.length] || KEYS.length;
   const HOME = 'LTN2hWafnyyXrQzSHB8oPe', A = 'https://claude.ai/artifact/', m = location.pathname.match(new RegExp(`/(${ANY})/(?:index\\.html)?$`)), IN = m ? m[1] : '', KEY = 'nx.sound';

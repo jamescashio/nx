@@ -193,7 +193,7 @@ svg text{font:500 12.5px Figtree,system-ui,sans-serif;fill:var(--ink)}svg .ax{fi
 <div id="tip" hidden></div>
 <div id="boot"><p>Building Zephyr</p></div>
 </div>
-<script src="../nav.js?v=689de2d8"></script><script src="../hear.js?v=493db278" data-k="zephyr" data-u="fx.mp3?v=278f1dc1"></script>
+<script src="../nav.js?v=7c97a464"></script><script src="../hear.js?v=493db278" data-k="zephyr" data-u="fx.mp3?v=278f1dc1"></script>
 <script>
 // NX header pieces for the labs that do not have their own: ask the aircraft, picture quality, share this view, the More menu, and a dock group.
 // NXF.setup({ has: { sound, share, look, smaller, larger, side }, ask: { q, say }, quality: { get, set, list }, share: () => link, more: [[label, selector or function]], group: { name, icon, tabs } })
@@ -5611,5 +5611,5 @@ async function boot(saved) {
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(d => boot(d && d.tab ? d : null)) : boot(window.claude?.hot?.data?.tab ? window.claude.hot.data : null);
 </script>
-<script>/*nx-speed*/(()=>{try{const L='zephyr',D=document,K='nxlab-speed';let o=0,h=D.hidden,n=0,a=0,w=0,p=0,s=0;const open=()=>{const b=D.getElementById('boot');return !D.getElementById('nxl')&&(!b||b.hidden||!b.offsetParent)},put=x=>{try{const m=JSON.parse(localStorage.getItem(K)||'{}');m[L]=Object.assign({},x,{d:Date.now(),s:innerWidth+'x'+innerHeight});localStorage.setItem(K,JSON.stringify(m))}catch(e){}};D.addEventListener('visibilitychange',()=>{if(D.hidden){h=1;p=0}});const f=t=>{if(!o){if(open()){o=h?-1:t;s=t+1500;put({o:h?0:Math.round(t)/1e3})}}else if(t>=s){if(p){const d=t-p;n++;a+=d;if(d>w)w=d}p=t;if(a>=8e3)return put({o:o<0?0:Math.round(o)/1e3,f:+(n*1e3/a).toFixed(n*1e3/a<10?1:0),w:Math.round(w)})}requestAnimationFrame(f)};requestAnimationFrame(f)}catch(e){}})()</script> <script src="../wing.js?v=8efec3b0"></script></body>
+<script>/*nx-speed*/(()=>{try{const L='zephyr',D=document,K='nxlab-speed';let o=0,h=D.hidden,n=0,a=0,w=0,p=0,s=0;const open=()=>{const b=D.getElementById('boot');return !D.getElementById('nxl')&&(!b||b.hidden||!b.offsetParent)},put=x=>{try{const m=JSON.parse(localStorage.getItem(K)||'{}');m[L]=Object.assign({},x,{d:Date.now(),s:innerWidth+'x'+innerHeight});localStorage.setItem(K,JSON.stringify(m))}catch(e){}};D.addEventListener('visibilitychange',()=>{if(D.hidden){h=1;p=0}});const f=t=>{if(!o){if(open()){o=h?-1:t;s=t+1500;put({o:h?0:Math.round(t)/1e3})}}else if(t>=s){if(p){const d=t-p;n++;a+=d;if(d>w)w=d}p=t;if(a>=8e3)return put({o:o<0?0:Math.round(o)/1e3,f:+(n*1e3/a).toFixed(n*1e3/a<10?1:0),w:Math.round(w)})}requestAnimationFrame(f)};requestAnimationFrame(f)}catch(e){}})()</script> <script src="../wing.js?v=8545539d"></script></body>
 </html>

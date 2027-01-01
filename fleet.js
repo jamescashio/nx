@@ -40,7 +40,7 @@ function material(kind, pal, atlas) {
   m.customProgramCacheKey = () => 'fleet-' + kind; return m;
 }
 const SPIN = { helios: [['x', 26, 'prop'], ['x', -26, 'prop'], ['x', 34, 'fan']], tyto: Array.from({ length: 6 }, (_, i) => ['x', i % 2 ? 24 : -24, 'fan']), talos: [['y', 9, 'rotor'], ['y', -9, 'rotor']], chiron: [['y', 9, 'rotor'], ['x', 26, 'prop'], ['x', -26, 'prop']], zephyr: [['x', 30, 'fan'], ['x', -30, 'fan']], orion: [['x', 14, 'prop'], ['x', 14, 'prop'], ['x', -14, 'prop']], truck: [] };
-const FILE = { chiron: 'chiron-four' };
+const FILE = { chiron: 'chiron-four-2' };
 if (window.NX7) SPIN[NX7.k] = NX7.spin;
 let blurTex; const blur = () => { if (blurTex) return blurTex; const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); const cg = g.createConicGradient(0, 128, 128); for (let i = 0; i <= 48; i++) cg.addColorStop(i / 48, `rgba(210,220,235,${.10 + .10 * (.5 + .5 * sin(i * 2.1)) * (.6 + .4 * cos(i * .9))})`); g.fillStyle = cg; g.beginPath(); g.arc(128, 128, 126, 0, 7); g.fill(); g.globalCompositeOperation = 'destination-out'; const r = g.createRadialGradient(128, 128, 0, 128, 128, 126); r.addColorStop(0, 'rgba(0,0,0,1)'); r.addColorStop(.2, 'rgba(0,0,0,.6)'); r.addColorStop(.7, 'rgba(0,0,0,.15)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 256, 256); return blurTex = new T.CanvasTexture(c); };
 let half = false; export const lite = v => { half = v; };

@@ -1,4 +1,4 @@
-// The live 3D flight line for the NX Cashio Aeronautics Lab. Six aircraft, drawn from the labs' own models, on a wet ramp under a sky that moves through one night.
+// The live 3D flight line for the NX Cashio Aeronautics Lab. Seven aircraft, drawn from the labs' own models, on a wet ramp under a sky that moves through one night.
 // The page reads the same without this file: it only starts when the browser has a graphics card and motion is on.
 import * as T from './talos/three.module.min.js';
 
@@ -40,7 +40,7 @@ function material(kind, pal, atlas) {
   m.customProgramCacheKey = () => 'fleet-' + kind; return m;
 }
 const SPIN = { helios: [['x', 26, 'prop'], ['x', -26, 'prop'], ['x', 34, 'fan']], tyto: Array.from({ length: 6 }, (_, i) => ['x', i % 2 ? 24 : -24, 'fan']), talos: [['y', 9, 'rotor'], ['y', -9, 'rotor']], chiron: [['y', 9, 'rotor'], ['x', 26, 'prop'], ['x', -26, 'prop']], zephyr: [['x', 30, 'fan'], ['x', -30, 'fan']], orion: [['x', 14, 'prop'], ['x', 14, 'prop'], ['x', -14, 'prop']], truck: [] };
-const FILE = { chiron: 'chiron4' };
+const FILE = { chiron: 'chiron-four' };
 if (window.NX7) SPIN[NX7.k] = NX7.spin;
 let blurTex; const blur = () => { if (blurTex) return blurTex; const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); const cg = g.createConicGradient(0, 128, 128); for (let i = 0; i <= 48; i++) cg.addColorStop(i / 48, `rgba(210,220,235,${.10 + .10 * (.5 + .5 * sin(i * 2.1)) * (.6 + .4 * cos(i * .9))})`); g.fillStyle = cg; g.beginPath(); g.arc(128, 128, 126, 0, 7); g.fill(); g.globalCompositeOperation = 'destination-out'; const r = g.createRadialGradient(128, 128, 0, 128, 128, 126); r.addColorStop(0, 'rgba(0,0,0,1)'); r.addColorStop(.2, 'rgba(0,0,0,.6)'); r.addColorStop(.7, 'rgba(0,0,0,.15)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 256, 256); return blurTex = new T.CanvasTexture(c); };
 let half = false; export const lite = v => { half = v; };
@@ -54,8 +54,8 @@ export async function craft(name, scale = 1) {
   const bb = new T.Box3(V3(...d.box[0]), V3(...d.box[1])), sph = bb.getBoundingSphere(new T.Sphere());
   for (const [s, g, a, c] of d.groups) { const q = new T.BufferGeometry(); for (const k in base.attributes) q.setAttribute(k, base.attributes[k]); q.setIndex(new T.BufferAttribute(D.ix.subarray(a, a + c), 1)); q.boundingSphere = sph.clone(); q.boundingBox = bb; const m = new T.Mesh(q, M[g]); m.renderOrder = g === 2 ? 3 : g === 1 ? 1 : 0; if (s >= 0) { m.position.copy(spins[s].p).negate(); spins[s].g.add(m); for (let i = a; i < a + c; i += 7) { const v = D.ix[i], e = V3(D.pos[v * 3], D.pos[v * 3 + 1], D.pos[v * 3 + 2]).sub(spins[s].p); e.addScaledVector(spins[s].ax, -e.dot(spins[s].ax)); spins[s].r = max(spins[s].r, e.length()); } } else body.add(m); }
   for (const s of spins) { s.disc = new T.Mesh(new T.CircleGeometry(s.r * .99, 48), new T.MeshBasicMaterial({ map: blur(), transparent: true, depthWrite: false, side: T.DoubleSide, opacity: 0, toneMapped: true })); s.disc.quaternion.setFromUnitVectors(V3(0, 0, 1), s.ax); s.disc.renderOrder = 4; s.g.add(s.disc); }
-  // wingtip lights sit on the outermost points
-  let L = 0, R = 0, Tp = 0; for (let i = 0; i < d.nv; i++) { const z = D.pos[i * 3 + 2]; if (z < D.pos[L * 3 + 2]) L = i; if (z > D.pos[R * 3 + 2]) R = i; if (D.pos[i * 3 + 1] > D.pos[Tp * 3 + 1]) Tp = i; } const at = i => V3(D.pos[i * 3], D.pos[i * 3 + 1], D.pos[i * 3 + 2]);
+  // wingtip lights sit on the outermost points of what does not turn
+  let L = 0, R = 0, Tp = 0; const still = new Uint8Array(d.nv); for (const [s, , a, c] of d.groups) if (s < 0) for (let i = a; i < a + c; i++) still[D.ix[i]] = 1; L = R = Tp = still.indexOf(1); for (let i = 0; i < d.nv; i++) { if (!still[i]) continue; const z = D.pos[i * 3 + 2]; if (z < D.pos[L * 3 + 2]) L = i; if (z > D.pos[R * 3 + 2]) R = i; if (D.pos[i * 3 + 1] > D.pos[Tp * 3 + 1]) Tp = i; } const at = i => V3(D.pos[i * 3], D.pos[i * 3 + 1], D.pos[i * 3 + 2]);
   return { name, root, body, spins, box: bb, size: bb.getSize(V3()).multiplyScalar(scale), tips: [at(L), at(R), at(Tp)], power: 0, ang: 0, d };
 }
 

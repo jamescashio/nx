@@ -14,7 +14,8 @@ const drawn = o => o.isMesh || o.isPoints || o.isLine || o.isSprite;
 const maps = m => { const T = []; for (const k in m) { const t = m[k]; if (t?.isTexture) T.push(t); } if (m.uniforms) for (const k in m.uniforms) { const t = m.uniforms[k]?.value; if (t?.isTexture) T.push(t); } return T; };
 // glass seen from both sides changes its own version on every frame, so there the version means nothing
 const ver = m => m.transparent && m.side === THREE.DoubleSide && m.forceSinglePass === false ? -1 : m.version;
-const code = (o, i) => i * 64 + (o.isInstancedMesh ? 1 : 0) + (o.isSkinnedMesh ? 2 : 0) + (o.receiveShadow ? 4 : 0) + (o.geometry?.attributes?.color ? 8 : 0) + (o.instanceColor ? 16 : 0) + (o.isPoints || o.isLine || o.isSprite ? 32 : 0);
+// which version of a material a mesh needs: everything about the mesh that changes the program. Shapes that bend (morphs) count by how many they have
+const code = (o, i) => { const g = o.geometry, A = g?.attributes, M = g?.morphAttributes, n = M ? (M.position || M.normal || M.color)?.length || 0 : 0; return i * 65536 + Math.min(n, 63) * 1024 + (o.isInstancedMesh ? 1 : 0) + (o.isSkinnedMesh ? 2 : 0) + (o.receiveShadow ? 4 : 0) + (A?.color ? 8 : 0) + (o.instanceColor ? 16 : 0) + (o.isPoints || o.isLine || o.isSprite ? 32 : 0) + (M?.normal ? 64 : 0) + (A?.color?.itemSize === 4 ? 128 : 0) + (A?.tangent ? 256 : 0) + (o.morphTexture ? 512 : 0); };
 export class WebGLRenderer extends THREE.WebGLRenderer {
   constructor(p) {
     super(p); this.debug.checkShaderErrors = false; this.steady = true;

@@ -1,4 +1,4 @@
-// Everything the home page says and shows about Bronte. Figures: her lab, twenty second version, Thu Dec 31, 2026.
+// Everything the home page says and shows about Bronte. Figures: her lab, twenty third version, Thu Dec 31, 2026.
 (() => {
   const D = document, $ = (s, r = D) => r.querySelector(s), $$ = (s, r = D) => [...r.querySelectorAll(s)], make = h => { const t = D.createElement('template'); t.innerHTML = h.trim(); return t.content.firstChild; };
   // change some words and leave everything round them alone. A line that has since been rewritten is left as it is
@@ -14,14 +14,14 @@
     spin: [['x', 34, 'fan'], ['x', -32, 'fan']], eng: [['n', 'bandpass', 980, .5, .21], ['n', 'highpass', 4200, .4, .016], ['sawtooth', 392, 1500, .017], ['sawtooth', 372, 1500, .015], ['sine', 784, 5000, .013], ['sine', 1180, 5200, .005], ['n', 'lowpass', 140, .6, .20]],
     line: { spot: { p: [3.4, -37.6], yaw: -1.52, s: 1, label: [2.9, -33.15, 5.4, .0] }, stop: { a: [128, 22], h: [.26, .11], d: [1.42, 1.30], aim: [.02, .50], fov: 33 }, form: [-4, 11.5, -19] },
     // her stop on the live flight line, and the words for it on the spoken walk. She has no recorded line yet, so the walk shows it and waits
-    stop: { n: 'bronte', t: 'Bronte', p: 'One seat and two electric fans. She takes off from a runway, breaks the sound barrier on her own battery, and lands herself.', f: [['Mach 1.55', nb('held for two minutes, on paper (890 kt, 1,648 km/h)')], ['Mach 1.66', nb('for a 30 second burst (950 kt, 1,760 km/h)')]] },
+    stop: { n: 'bronte', t: 'Bronte', p: 'One seat and two electric fans. She takes off from a runway, breaks the sound barrier on her own battery, and lands herself.', f: [['Mach 1.57', nb('held for two minutes, on paper (901 kt, 1,668 km/h)')], ['Mach 1.68', nb('for a 30 second burst (962 kt, 1,782 km/h)')]] },
     // the recording says six at 2.86 seconds, for 2.3 seconds. That much is left out
     walk: { mend: (b, A) => { const R = b.sampleRate, a = Math.round(2.86 * R), n = Math.round(2.3 * R), o = A.createBuffer(b.numberOfChannels, b.length - n, R); for (let k = 0; k < b.numberOfChannels; k++) { const x = b.getChannelData(k), y = o.getChannelData(k); y.set(x.subarray(0, a)); y.set(x.subarray(a + n), a); } return o; }, line: LINE, secs: 8, first: 'Welcome to the NX Cashio Aeronautics Lab. Waste less, fly faster, carry more, and come home safe. Shall we walk the line?', last: 'None of them has flown yet, so open one up, take it apart, and check our math. When you are done, the little house brings you home.', cut: [[0, 8.32], [8.62, 10.01], [18.93, 9.321], [28.551, 9.29], [38.141, 9.56], [48.001, 8.38], [56.681, 8.06], null, [67.2, 7.571]] },
     // her flight figures, for the ladder and the hot day sum. They come from her own lab
-    sheet: ({ ft, lb, kt }) => { const more = [['Climb', ['8,820 ft/min', '45 m/s'], 'low down, at full power'], ['Range', ['252 NM', '467 km'], 'at 433 kt (803 km/h)'], ['Glide, no power', ['15.4 to 1', '79 NM, 146 km'], 'from 31,200 ft (9,500 m)'], ['Lifts off at', kt(166)], ['Landing roll', ['2,480 ft', '757 m'], 'dry runway, with her brake chute'], ['Two fans', ['10,060 hp', '7,500 kW'], 'steady'], ['Full weight', ['15,290 lb', '6,934 kg']]]; return { n: 'Bronte', alt: 45700, v: {
-      'Two minutes': { why: 'She climbs by herself and tips into a shallow dive. Her motors run past their steady limit for 153 seconds, and she is through Mach 1. She climbs again, dives once more to top speed, holds it, and comes home.', L: [['Top of her climb', ['42,000 ft', '12,800 m'], 'then she dives'], ['Takeoff roll', ft(2810)], ['Useful load', lb(250), 'one pilot, with kit'], ['Held for two minutes', ['Mach 1.55', '890 kt, 1,648 km/h'], 'at 36,100 ft (11,000 m)'], ...more] },
-      '30 second burst': { why: 'The same flight, spent faster. She climbs higher, pushes harder, and has half a minute at her very fastest. There is still enough left to land, and to try the landing twice.', L: [['Top of her climb', ['45,700 ft', '13,900 m'], 'then she dives'], ['Takeoff roll', ft(2810)], ['Useful load', lb(250), 'one pilot, with kit'], ['Held for 30 seconds', ['Mach 1.66', '950 kt, 1,760 km/h'], 'at 39,400 ft (12,000 m)'], ...more] } } }; },
-    roll: [2810, 2937, 3077, 3231, 3373, 3542, 3712, 3900, 4087, 4303, 4522, 4741, 4994, 5262, 5532, 5837, 6144]   // her own curve, scaled to today’s 2,810 ft at sea level, with air blown over the flaps
+    sheet: ({ ft, lb, kt }) => { const more = [['Climb', ['9,480 ft/min', '48 m/s'], 'low down, at full power'], ['Range', ['252 NM', '467 km'], 'at 433 kt (803 km/h)'], ['Glide, no power', ['15.4 to 1', '79 NM, 146 km'], 'from 31,200 ft (9,500 m)'], ['Lifts off at', kt(168)], ['Landing roll', ['2,480 ft', '757 m'], 'dry runway, with her brake chute'], ['Two fans', ['10,560 hp', '7,875 kW'], 'steady'], ['Full weight', ['15,590 lb', '7,073 kg']]]; return { n: 'Bronte', alt: 45500, v: {
+      'Two minutes': { why: 'She climbs by herself. On the way up her motors run past their steady limit for 148 seconds, and she goes through Mach 1 while still climbing. A shallow dive takes her to top speed. She holds it, and comes home.', L: [['Top of her climb', ['42,000 ft', '12,800 m'], 'then she dives'], ['Takeoff roll', ['4,080 ft', '1,243 m']], ['Useful load', lb(250), 'one pilot, with kit'], ['Held for two minutes', ['Mach 1.57', '901 kt, 1,668 km/h'], 'at 36,100 ft (11,000 m)'], ...more] },
+      '30 second burst': { why: 'The same flight, spent faster. She climbs higher, pushes harder, and has half a minute at her very fastest. There is still enough left to land, and to try the landing twice.', L: [['Top of her climb', ['45,500 ft', '13,900 m'], 'then she dives'], ['Takeoff roll', ['4,080 ft', '1,243 m']], ['Useful load', lb(250), 'one pilot, with kit'], ['Held for 30 seconds', ['Mach 1.68', '962 kt, 1,782 km/h'], 'at 39,400 ft (12,000 m)'], ...more] } } }; },
+    roll: [4078, 4200, 4326, 4457, 4592, 4733, 4879, 5031, 5189, 5353, 5523, 5700, 5884, 6075, 6274, 6482, 6697]   // her own curve, a gentle takeoff. Flat out she needs 2,950 ft at sea level
   };
 
   D.documentElement.classList.add('n7');
@@ -47,21 +47,21 @@
   const o = $('#orion'); if (o) {
     const b = o.cloneNode(true); b.id = 'bronte'; const im = $('.pic', b); put(im, 'img/bronte.webp'); im.alt = 'Bronte, a slim white one seat jet with electric fans, on a wet ramp at dusk'; im.removeAttribute('data-par'); im.setAttribute('loading', 'lazy'); im.style.objectPosition = '80% 100%';
     const [h, q, p] = $('.band>div', b).children; h.textContent = 'Bronte'; q.textContent = 'What if you could outrun your own thunder?'; p.textContent = 'One seat, all electric. She takes off from a runway, breaks the sound barrier and lands, all by herself. No fuel, just a battery. On paper, with the newest cells there are.';
-    const F = [['Mach 1.55', 'held for two minutes, from a runway (890 kt, 1,648 km/h)'], ['Mach 1.66', 'for a 30 second burst (950 kt, 1,760 km/h)'], ['10,060 hp', 'from two fans that turn opposite ways (7,500 kW)']], G = $$('.facts>div', b); F.forEach(([v, t], i) => { const g = G[i]; if (!g) return; $('dd', g).textContent = v; $('dt', g).textContent = nb(t); });
-    $('.mr', b).innerHTML = '<div><dt>Top of her climb</dt><dd>45,700 ft (13,900 m)</dd></div><div><dt>Takeoff roll</dt><dd>2,810 ft (855 m)</dd></div><div><dt>Landing roll</dt><dd>2,480 ft (757 m), with her brake chute</dd></div>';
+    const F = [['Mach 1.57', 'held for two minutes, from a runway (901 kt, 1,668 km/h)'], ['Mach 1.68', 'for a 30 second burst (962 kt, 1,782 km/h)'], ['10,560 hp', 'from two fans that turn opposite ways (7,875 kW)']], G = $$('.facts>div', b); F.forEach(([v, t], i) => { const g = G[i]; if (!g) return; $('dd', g).textContent = v; $('dt', g).textContent = nb(t); });
+    $('.mr', b).innerHTML = '<div><dt>Top of her climb</dt><dd>45,500 ft (13,900 m)</dd></div><div><dt>Takeoff roll</dt><dd>4,080 ft (1,243 m)</dd></div><div><dt>Landing roll</dt><dd>2,480 ft (757 m), with her brake chute</dd></div>';
     const a = $$('.fx a', b); a.slice(1).forEach(x => x.remove()); a[0].href = 'bronte/index.html'; a[0].textContent = 'Open the Bronte lab'; o.after(b);
   }
 
   // ---------- compare ----------
   copy('.scale', 'figure:last-of-type', f => { f.style.setProperty('--ft', '24.4'); put($('img', f), 'img/top-bronte.webp'); $('img', f).alt = 'Bronte from above'; $('figcaption', f).innerHTML = nb('<b>Bronte</b>24.4 ft<br>(7.4 m)'); });
   for (const s of ['#ca', '#cb']) $(s)?.append(new Option('Bronte', '7'));
-  const COL = { Carries: 'One pilot', Power: 'Battery', Cruise: '433 kt (803 km/h), or 890 kt (1,648 km/h) for two minutes', Range: '252 NM (467 km)', 'Takeoff roll': '2,810 ft (855 m)', 'Useful load': '250 lb (113 kg)', Ceiling: '45,700 ft (13,900 m)', Climb: '8,820 ft/min (45 m/s)', 'Glide, no power': '15.4 to 1', Weight: '15,290 lb (6,934 kg) full', 'Sees bumps coming': 'Laser planned, not worked out yet', 'Airbags, planned': 'None planned. A parachute for the whole aircraft instead' };
+  const COL = { Carries: 'One pilot', Power: 'Battery', Cruise: '433 kt (803 km/h), or 901 kt (1,668 km/h) for two minutes', Range: '252 NM (467 km)', 'Takeoff roll': '4,080 ft (1,243 m)', 'Useful load': '250 lb (113 kg)', Ceiling: '45,500 ft (13,900 m)', Climb: '9,480 ft/min (48 m/s)', 'Glide, no power': '15.4 to 1', Weight: '15,590 lb (7,073 kg) full', 'Sees bumps coming': 'Laser planned, not worked out yet', 'Airbags, planned': 'None planned. A parachute for the whole aircraft instead' };
   const col = (t, names) => { if (!t) return; for (const r of t.rows) { const c = r.cells[r.cells.length - 1].cloneNode(true), k = r.cells[0].textContent.trim(); c.classList.remove('z'); c.textContent = r === t.rows[0] ? 'Bronte' : nb(names[k] ?? 'Not worked out yet'); r.append(c); } };
   col($('.cmp'), COL);
 
   // ---------- flight data ----------
-  $('#lad')?.append(make(`<button type="button" data-k="bronte" class="top7" aria-pressed="false" aria-controls="card" style="--y:.6%;--x:clamp(20px,5.6vw,80px);--xs:12px;--w:84px;--h:.5"><img src="${FLY}" alt=""><span>Bronte<b>45,700 ft</b><small>13,900 m, off the top</small></span></button>`));
-  copy('#runs', 'li:nth-child(2)', l => { $('b', l).textContent = 'Bronte'; $('.rwy', l).style.cssText = '--r:29.89%;--s:29.89%'; $('img', l).src = FLY; $('.num', l).innerHTML = '2,810 ft <small>(855 m)</small><em>as at sea level</em>'; });
+  $('#lad')?.append(make(`<button type="button" data-k="bronte" class="top7" aria-pressed="false" aria-controls="card" style="--y:.6%;--x:clamp(20px,5.6vw,80px);--xs:12px;--w:84px;--h:.5"><img src="${FLY}" alt=""><span>Bronte<b>45,500 ft</b><small>13,900 m, off the top</small></span></button>`));
+  copy('#runs', 'li:nth-child(2)', l => { $('b', l).textContent = 'Bronte'; $('.rwy', l).style.cssText = '--r:43.38%;--s:43.38%'; $('img', l).src = FLY; $('.num', l).innerHTML = '4,080 ft <small>(1,243 m)</small><em>as at sea level</em>'; });
   
 
   // ---------- costs ----------
@@ -69,7 +69,7 @@
 
   // ---------- the race ----------
   
-  copy('.nrcl', 'li:last-of-type', l => { l.dataset.kt = 890; l.style.setProperty('--h', '20px'); $('.nrn b', l).textContent = 'Bronte'; $('.nrn i', l).textContent = '890 kt (1,648 km/h)'; $('.nrk img', l).src = FLY; $('.nrr>i', l).textContent = '40 s'; });
+  copy('.nrcl', 'li:last-of-type', l => { l.dataset.kt = 901; l.style.setProperty('--h', '20px'); $('.nrn b', l).textContent = 'Bronte'; $('.nrn i', l).textContent = '901 kt (1,668 km/h)'; $('.nrk img', l).src = FLY; $('.nrr>i', l).textContent = '40 s'; });
   
 
   // ---------- range ----------
@@ -79,7 +79,7 @@
   
   
   const own = $$('.own'); own[0]?.append(make(`<div><img loading="lazy" src="${FLY}" alt=""><p><b>Bronte</b> dives to thicker air by herself if the cabin leaks. One button lands her at the nearest runway she can reach. Near the ground the computers keep her tail off the runway, even with the stick held full back.</p></div>`));
-  own[1]?.append(make(`<div><img loading="lazy" src="${FLY}" alt=""><p><b>Bronte</b> has all 10,060 hp (7,500 kW) at 31,200 ft (9,500 m), where the air is about a third as thick as at sea level. A jet engine would have lost most of its push by then.</p></div>`));
+  own[1]?.append(make(`<div><img loading="lazy" src="${FLY}" alt=""><p><b>Bronte</b> has all 10,560 hp (7,875 kW) at 31,200 ft (9,500 m), where the air is about a third as thick as at sea level. A jet engine would have lost most of its push by then.</p></div>`));
   col($('.mx'), { Lidar: '1', Radar: 'Yes, in the nose', 'Heat cameras': 'None yet', 'Flight computers': '3', 'Lands itself': 'Yes, and takes off too', 'If all power goes': 'Glides 79 NM (146 km) from 31,200 ft, or a parachute' });
   
   

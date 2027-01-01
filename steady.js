@@ -23,6 +23,8 @@ export class WebGLRenderer extends THREE.WebGLRenderer {
     // a material is asked for once for each kind of mesh, set of lights and target. 1: asked, 2: ready
     const seen = new WeakMap(), keys = new Map(), pics = new WeakSet(), done = new WeakSet(), open = new Map(); let first = true, last = 0, total = 0, made = 0, busy = false; const owe = new Set();
     note.R = R; note.open = open; note.up = quiet;
+    // learning a program's inputs is a question to the card. Asked one by one and early, it never adds up to a pause in the middle of a picture
+    const know = q => { if (done.has(q)) return; done.add(q); try { q.getUniforms(); q.getAttributes(); } catch { } };
     const of = m => { const v = ver(m); let S = seen.get(m); if (!S || S.v !== v) { S = new Map(); S.v = v; seen.set(m, S); } return S; };
     let cast = false; const lit = {}, look = (s, c) => { const L = []; for (const k in lit) lit[k] = 0; cast = false; s.traverseVisible(o => { if (o.isLight) { if (o.layers.test(c.layers)) { if (o.castShadow && o.shadow && !o.shadow.map) cast = true; const k = o.type + (o.castShadow ? '+' : '') + (o.map ? 'm' : ''); lit[k] = (lit[k] || 0) + 1; } } else if (o.material && drawn(o) && o.layers.test(c.layers)) L.push(o); }); let k = ''; for (const q in lit) if (lit[q]) k += q + lit[q];
       const t = R.getRenderTarget(); k += `|${t ? t.texture.type + ':' + t.samples + ':' + (t.textures?.length || 1) : 'screen'}|${R.toneMapping}|${s.fog ? s.fog.isFogExp2 ? 2 : 1 : 0}|${s.environment ? 1 : 0}|${R.shadowMap.enabled ? R.shadowMap.type + 1 : 0}|${R.clippingPlanes?.length || 0}`; let i = keys.get(k); if (i === undefined) keys.set(k, i = keys.size); return [L, i]; };
@@ -36,7 +38,7 @@ export class WebGLRenderer extends THREE.WebGLRenderer {
       if (busy) return; busy = true;
       while (open.size) {
         let a = now(); for (const [k, e] of open) { const [m, id] = e, g = P.get(m).programs; let ok = true;
-          if (g) for (const q of g.values()) { if (can) { if (!q.isReady()) { ok = false; break; } } else if (!done.has(q)) { done.add(q); try { q.getUniforms(); } catch { } if (now() - a > 12) { await rest(); a = now(); } } }
+          if (g) for (const q of g.values()) { if (can) { if (!q.isReady()) { ok = false; break; } if (!done.has(q)) { know(q); if (now() - a > 12) { await rest(); a = now(); } } } else if (!done.has(q)) { done.add(q); try { q.getUniforms(); } catch { } if (now() - a > 12) { await rest(); a = now(); } } }
           e[2] ||= now(); if (!ok && now() - e[2] < 60000) continue;
           for (const x of maps(m)) { if (pics.has(x) || x.isRenderTargetTexture || x.isDepthTexture || !x.image || !x.version) continue; pics.add(x); try { R.initTexture(x); } catch { } if (now() - a > 12) { await rest(); a = now(); } }
           of(m).set(id, 2); open.delete(k); made++; if (now() - a > 12) { say(); await rest(); a = now(); } }
@@ -51,7 +53,7 @@ export class WebGLRenderer extends THREE.WebGLRenderer {
     // a few programs at a time, and never while the page is waiting for something you asked for
     const raw2 = this.compileAsync, todo = []; let going = false; const nap = ms => new Promise(r => setTimeout(r, ms));
     async function later() {
-      if (going || first) return; going = true; await nap(1500); const met = new Set(), out = [], full = () => { for (let i = out.length; i--;) { const g = P.get(out[i][0]).programs; if (!g || now() - out[i][1] > 20000 || [...g.values()].every(q => q.isReady())) out.splice(i, 1); } return out.length; };
+      if (going || first) return; going = true; await nap(1500); const met = new Set(), out = [], full = () => { for (let i = out.length; i--;) { const g = P.get(out[i][0]).programs; if (!g || now() - out[i][1] > 20000) out.splice(i, 1); else if ([...g.values()].every(q => q.isReady())) { for (const q of g.values()) know(q); out.splice(i, 1); } } return out.length; };
       while (todo.length) { const J = todo[0]; let rt = null; try { if (J.t) rt = new THREE.WebGLRenderTarget(4, 4, J.t); } catch { }
         for (let a = now(); J.L.length;) { const [o, m] = J.L.pop(), id = m.uuid + code(o, 0) + '|' + J.s.id + '|' + (J.t ? J.t.type + ':' + J.t.samples : 's') + '|' + ver(m); if (met.has(id)) continue; met.add(id);
           while (document.hidden || open.size || full() >= 2) { await nap(40); a = now(); }

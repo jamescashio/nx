@@ -12,57 +12,14 @@
   window.nxQuietSwitch = on => { try { const s = navigator.audioSession, t = on ? 'playback' : 'auto'; if (s && s.type !== t) s.type = t; } catch (e) { } };
 })();
 
-// ===== NX first visit on Windows: the browser builds each graphics program the first time a page uses it, and the page waits
-// for them one by one, which could take over a minute. As soon as a lab has asked for its first few programs, this hands over
-// the whole list at once, so they are built side by side while the lab is busy shaping the aircraft, and the lab finds them
-// ready. It runs once for each aircraft, and on every visit for the two with the most to build, because the browser forgets the
-// programs after other 3D pages. It changes nothing in the lab, and if a program is not on the list the lab builds it as before.
-(() => {
-  const at = /\/(helios|tyto|orion|zephyr)\/(?:index\.html)?$/.exec(location.pathname), U = navigator.userAgent, G = {"helios": "4791c7e5", "tyto": "7108fb8e", "orion": "ba133d47", "zephyr": "3727862d"}, K = 'nx.gfx';
-  if (!at || !G[at[1]] || !/(^|\.)cashio\.us$|\.github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname) || !/Windows/.test(U) || !/Chrome\//.test(U) || !window.WebGL2RenderingContext) return;
-  const lab = at[1], P = WebGL2RenderingContext.prototype, link = P.linkProgram, had = () => { try { return JSON.parse(localStorage.getItem(K) || '{}'); } catch (e) { return {}; } };
-  const was = had(), last = was.last || [], fresh = last[0] === lab && Date.now() - last[1] < 6e5; // opened again within ten minutes: still remembered
-  try { localStorage.setItem(K, JSON.stringify({ ...was, last: [lab, Date.now()] })); } catch (e) { }
-  if (was[lab] === G[lab] && (fresh || !/helios|tyto/.test(lab))) return;
-  // the list is asked for as the page starts, so it is usually here before the lab wants it
-  const src = `../gfx/${lab}.json?${G[lab]}`; let text = null; try { const x = new XMLHttpRequest(); x.open('GET', src); x.onload = () => { if (x.status === 200) text = x.responseText; }; x.send(); } catch (e) { }
-  let st = 0, n = 0, g, par, all, M, t1, timer; // st: 0 not handed over yet, 1 being built, 2 finished or not needed
-  // how many programs each lab asks for, and draws with at once, before it settles down to shape the aircraft
-  const E = { tyto: 6, helios: 7, orion: 5, zephyr: 5 }[lab], D = ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced'], D0 = D.map(k => P[k]);
-  const D1 = D.map((k, i) => function () { const r = D0[i].apply(this, arguments); if (this === g && st === 0 && n >= E) safe(hand); return r; }), undraw = () => D.forEach((k, i) => { if (P[k] === D1[i]) P[k] = D0[i]; });
-  const hand = () => {
-    undraw(); if (st) return; st = 2; t1 = performance.now(); const i = g.getExtension('WEBGL_debug_renderer_info'); par = g.getExtension('KHR_parallel_shader_compile'); if (!par || !/Direct3D/.test(i ? g.getParameter(i.UNMASKED_RENDERER_WEBGL) : '')) return;
-    if (text === null) { const x = new XMLHttpRequest(); x.open('GET', src, false); x.send(); if (x.status !== 200) return; text = x.responseText; }
-    const d = JSON.parse(text), L = d.lines.split('\n'), S = d.sh.map(a => { const o = []; for (let i = 0; i < a.length; i += 2) for (let j = 0; j < a[i + 1]; j++) o.push(L[a[i] + j]); return o.join('\n'); }); text = '';
-    M = [new Map(), new Map()]; const sh = (k, i) => { if (!M[k].has(i)) { const s = g.createShader(k ? g.FRAGMENT_SHADER : g.VERTEX_SHADER); g.shaderSource(s, S[i]); g.compileShader(s); M[k].set(i, s); } return M[k].get(i); };
-    all = d.p.map(([v, f, b]) => { const p = g.createProgram(); g.attachShader(p, sh(0, v)); g.attachShader(p, sh(1, f)); for (const [i, n] of b) g.bindAttribLocation(p, i, n); link.call(g, p); return p; }); g.flush(); st = 1;
-    // if the page comes to rest before the lab asks again, the list is closed quietly once it is all built
-    const poll = () => { if (st !== 1) return; if (g.isContextLost() || all.every(p => g.getProgramParameter(p, par.COMPLETION_STATUS_KHR))) close(0); else timer = setTimeout(poll, 150); }; timer = setTimeout(poll, 150);
-  };
-  const close = held => {
-    if (st !== 1) return; st = 2; clearTimeout(timer); const t = performance.now(); let ok = 0; for (const p of all) if (g.getProgramParameter(p, g.LINK_STATUS)) ok++; // asking for the result files it in the browser's cache
-    for (const p of all) g.deleteProgram(p); for (const m of M) for (const s of m.values()) g.deleteShader(s);
-    window.nxFirst = { lab, programs: all.length, ok, after: n, ms: Math.round(performance.now() - t1), ahead: Math.round(t - t1), held: held ? Math.round(performance.now() - t) : 0 }; if (ok) try { localStorage.setItem(K, JSON.stringify({ ...had(), [lab]: G[lab] })); } catch (e) { }
-  };
-  const safe = f => { try { f(); } catch (e) { st = 2; undraw(); } };
-  // The lab's first few programs go straight through, since it draws with them at once. The list follows its first drawing
-  // with the last of them, or a pause in the script. The next time the lab asks for a program it waits for whatever is left
-  // of the list, so nothing is built twice. If a lab asks for more at the start than is expected here, the list goes over
-  // then and the lab waits for it, as it did before.
-  const first = P.linkProgram = function (p) {
-    if (st === 2) { undraw(); if (P.linkProgram === first) P.linkProgram = link; return link.call(this, p); }
-    if (!g) { g = this; n = 1; D.forEach((k, i) => { P[k] = D1[i]; }); setTimeout(() => safe(hand), 400); }
-    else if (this === g) { if (st === 0 && ++n > E) safe(hand); if (st === 1) safe(() => close(1)); }
-    return link.call(this, p);
-  };
-})();
-// ===== end of the first visit helper
 // NX: one website. This one file runs the home page and every lab.
 // To add an aircraft, give it a line in FLEET and a folder of the same name. The menu, the next link, its color and the way in all follow from that line.
 // 1. Links between the pages stay in the same window when the labs live in folders of one site, and open the single pages when they do not.
-// 2. The aircraft name in the header opens a menu: home, and the other five.
+// 2. The aircraft name in the header opens a menu: home, and all the others.
 // 3. Sound follows the visitor. Turned on once, it stays on from page to page, with the same three levels: music, voice, effects.
 (() => {
+  // one more aircraft can join from its own page. That page, and the home page beside it, leave a card in this browser, so the other labs list it too
+  const J = window.NXJ || (() => { try { return JSON.parse(localStorage.getItem('nx.join')); } catch (e) { return null; } })(); if (window.NXJ) try { localStorage.setItem('nx.join', JSON.stringify(NXJ)); } catch (e) { }
   // folder: page id, name, what it is, its color on dark and on light, where it stands on the flight line
   const FLEET = {
     zephyr: ['LMuY2WRYSQnwPYpL8iqvSf', 'Zephyr', 'Teaches at nine g', '#ff7183', '#c4203a'],
@@ -70,16 +27,17 @@
     tyto: ['8xYP4pQGBg1rgG4G8Uwtia', 'Tyto', 'Quiet as an owl', '#bba9ff', '#6247c8'],
     orion: ['HK545LpFXErxfojKnrbpMN', 'Pelican', 'Parks over the truck', '#6aa5ff', '#1f5bc9'],
     talos: ['TvKTaLfcFQBcV7mhtsdQZs', 'Talos', 'Lifts a ton', '#f59a68', '#a8461a'],
-    chiron: ['UbDGf3TKLGSYCwGqf4cSuB', 'Chiron', 'The flying ambulance', '#46dca0', '#08724a']
+    chiron: ['UbDGf3TKLGSYCwGqf4cSuB', 'Chiron Four', 'The 280 knot ambulance', '#46dca0', '#08724a'],
+    ...(J?.k ? { [J.k]: J.fleet } : {})
   }, LAB = FLEET, KEYS = Object.keys(FLEET), ANY = KEYS.join('|'), HOW = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'][KEYS.length] || KEYS.length;
   const HOME = 'LTN2hWafnyyXrQzSHB8oPe', A = 'https://claude.ai/artifact/', m = location.pathname.match(new RegExp(`/(${ANY})/(?:index\\.html)?$`)), IN = m ? m[1] : '', KEY = 'nx.sound';
   const url = k => k === 'home' ? (IN ? '../index.html' : A + HOME) : IN ? `../${k}/index.html` : A + LAB[k][0], code = h => { const q = /claude\.ai\/artifact\/([A-Za-z0-9]+)/.exec(h || ''); return q && (q[1] === HOME ? 'home' : Object.keys(LAB).find(k => LAB[k][0] === q[1])); };
   // inside the site, a link that names a single page is turned to the page next door just before it is used
   if (IN) { const fix = e => { const a = e.target.closest?.('a[href*="claude.ai/artifact/"]'), k = a && code(a.href); if (k) { a.href = url(k); a.removeAttribute('target'); a.removeAttribute('rel'); } }; for (const t of ['pointerover', 'pointerdown', 'focusin', 'click']) document.addEventListener(t, fix, true); }
   // opening an aircraft inside the site: its loading screen comes up at once and flies on into the next page
-  const ROOT = IN ? '../' : '', fly = k => ROOT + `img/fly-${k}.webp`, aim = e => { const a = e.target.closest?.('a[href]'), q = a && (!a.target || a.target === '_self') && new URL(a.href, location.href).pathname.match(new RegExp(`/(${ANY})/index\\.html$`)); return q && q[1] !== IN && window.NXL && (IN || document.getElementById('sb')) ? q[1] : ''; };
+  const ROOT = IN ? '../' : '', fly = k => k === J?.k ? J.pic : ROOT + `img/fly-${k}.webp`, aim = e => { const a = e.target.closest?.('a[href]'), q = a && (!a.target || a.target === '_self') && new URL(a.href, location.href).pathname.match(new RegExp(`/(${ANY})/index\\.html$`)); return q && q[1] !== IN && window.NXL && (IN || document.getElementById('sb')) ? q[1] : ''; };
   document.addEventListener('pointerover', e => { const k = aim(e); if (k && !aim[k]) { aim[k] = 1; new Image().src = fly(k); } });
-  document.addEventListener('click', e => { if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; const k = aim(e); if (!k) return; const x = NXL.show(k, fly(k), `Opening ${LAB[k][1]}.`, true); setTimeout(() => x.remove(), 30000); const v = read(); if (v?.on && v.fx > 0) { const a = new Audio(ROOT + 'snd/flyby.mp3'); a.volume = Math.min(1, .55 * v.fx); a.play().catch(() => { }); } });
+  document.addEventListener('click', e => { if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; const k = aim(e); if (!k) return; if (k === J?.k) NXL.NAMES[k] ||= J.name; const x = NXL.show(k, fly(k), `Opening ${LAB[k][1]}.`, true); if (k === J?.k) x.querySelector('.nxl-f')?.style.setProperty('--w', `calc(${J.w}vmax*var(--k,1))`); setTimeout(() => x.remove(), 30000); const v = read(); if (v?.on && v.fx > 0) { const a = new Audio(ROOT + 'snd/flyby.mp3'); a.volume = Math.min(1, .55 * v.fx); a.play().catch(() => { }); } });
   addEventListener('pageshow', e => { if (e.persisted) document.getElementById('nxl')?.remove(); });
   // the story of a name, read aloud. The music steps back while it plays
   let O = null, held = null, tale = null; const hush = () => { if (!tale) return; tale.a.pause(); tale.b.textContent = tale.w; tale.b.setAttribute('aria-pressed', 'false'); tale.b.closest('[data-name]')?.classList.remove('on'); tale = null; if (held) { O.put(held); held = null; } };
@@ -213,7 +171,8 @@
     talos: [['Lift a ton', 'Follow the pull from the blades to the cargo', '=Lift'], ['Fly across the bay', 'With a load, or home empty', '=Fly'], ['Trip a fault', 'And watch what takes over', '=Safety'], ['How far with that load?', 'Pick a version and a load', '=Range']],
     chiron: [['Swing the bed out', 'An arm brings the litter to you', '=Care Bay'], ['Ride along from the hospital', 'What the doctor sees, and can do', '=Connect'], ['Kill everything', 'Every motor stops. See what is left', '=Fail Safe'], ['Fly a Gulf Coast call', 'To the scene, to a hospital, then home', '=Trips']],
     zephyr: [['Go to flight school', 'It flies the figure first, then you do', '=School'], ['Turn at 9 g', 'Or find the turn it can hold all day', '=Turn'], ['Break things in flight', 'One fault at a time, over the bay', '=Fail Safe'], ['Sit in either cockpit', 'Student in front, instructor behind', '=Cabin']],
-    '': [['Race them', 'All six, against each other', '@race'], ['Take off on a hot day', 'Set the field and watch the runways grow', '@data'], ['Compare the cost', 'Each one against its closest rival', '@rivals'], ['See a bump before it hits', 'The laser that smooths the ride', '@tech'], ['Hear how they got their names', 'Six short stories from the Greeks', '@names']]
+    ...(window.NXJ ? { [NXJ.k]: NXJ.tries } : {}),
+    '': [['Race them', window.NX7 ? 'All of them, against each other' : 'All six, against each other', '@race'], ['Take off on a hot day', 'Set the field and watch the runways grow', '@data'], ['Compare the cost', 'Each one against its closest rival', '@rivals'], ['See a bump before it hits', 'The laser that smooths the ride', '@tech'], ['Hear how they got their names', window.NX7 ? 'Short stories from the Greeks' : 'Six short stories from the Greeks', '@names']]
   }[IN];
   const act = a => { shut(false); if (a[0] === '@') { const e = D.getElementById(a.slice(1)); e?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' }); } else (a[0] === '=' ? dock(a.slice(1)) : $(a))?.click(); };
   const film = () => HOME ? [['Take the tour, with sound', 'A walk along the flight line. A voice tells you about each one', '#walkB']] : $$('[data-nx=actions] button').filter(b => b.offsetWidth && /Watch the reveal|Take the tour/.test(b.textContent)).map(b => { const s = b.querySelector('small')?.textContent.trim(); return [/reveal/.test(b.textContent) ? 'Watch the reveal' : 'Take the tour', /reveal/.test(b.textContent) ? 'A short film of ' + name : s || 'Narrated, one scene after another', b]; });

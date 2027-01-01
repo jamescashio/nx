@@ -37,7 +37,7 @@ class Scene {
   async start() {
     if (this.st || !on) return; this.st = 1; const fail = () => { this.dead = 1; this.img.classList.add('lit'); this.cv && this.cv.remove(); };
     try {
-      const src = this.img.getAttribute('src'), [a, m] = await Promise.all([load(src), load(src.replace('.webp', '-m.webp'))]), cv = document.createElement('canvas'), gl = cv.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'high-performance' }); if (!gl) throw 0; this.gl = gl; this.cv = cv;
+      const own = await window.NX7?.pair(this.img), src = this.img.getAttribute('src'), [a, m] = await Promise.all((own || [src, src.replace('.webp', '-m.webp').replace('tsolo-', 'tfront-')]).map(load)), cv = document.createElement('canvas'), gl = cv.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'high-performance' }); if (!gl) throw 0; this.gl = gl; this.cv = cv;
       if (gl.getParameter(gl.MAX_TEXTURE_SIZE) < this.iw) throw 0;
       const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; }, pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'p'); const lp = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 0, 0);

@@ -1,13 +1,14 @@
 # NX Cashio Aeronautics Lab
 
-Six aircraft design studies in one website: Zephyr, Pegasus, Tyto, Pelican, Talos and Chiron. Design studies only: the figures are calculated, and nothing here has been built or flown.
+Seven aircraft design studies in one website: Pegasus, Tyto, Pelican, Bronte, Talos, Chiron and Zephyr. Design studies only: the figures are calculated, and nothing here has been built or flown.
 
-- **Address when live:** cashio.us/nx (GitHub Pages serves this repo there by its name, so it needs no CNAME file).
-- **No build step.** Every file is served as it is. `index.html` is the home page and each aircraft has a folder.
-- **Folder names:** Pegasus lives in `helios/`, her earlier name.
-- **Shared files:** `nav.js` (menu and links), `load.js` (loading screen and name stories), `sound.js`, `frame.js`, `sense.js`, `smooth.js`, `geo.js`, `brand.js`.
-- **3D engine:** three.js 0.185.1 (MIT) in `talos/`, shared by the home page, Pegasus, Tyto and Talos. Pelican, Chiron and Zephyr carry their own copy inside the page.
-- **The guide:** the second half of `nav.js`. It adds the Guide button, the first visit note, the tips on the loading screen, and carries text size, look and picture choice from page to page.
+- **Address:** cashio.us/nx (GitHub Pages serves this repo there by its name, so it needs no CNAME file). A push to `main` is live within about a minute.
+- **Served as it is.** `index.html` is the home page and each aircraft has a folder. Nothing is built on GitHub.
+- **Folder names:** Pegasus lives in `helios/` and Pelican in `orion/`, their earlier names. `chiron/` holds Chiron Four.
+- **The labs are bundles.** `lab.js` (and `start.js` for Pegasus) is made with esbuild from the sources of each aircraft's own public page on claude.ai. Change the source there, then bundle again. Zephyr is one page with everything inside it.
+- **3D engine:** `steady.js` is three.js 0.185.1 (MIT) with a renderer that builds its graphics programs in the background, so a page never freezes while it loads. `steady128.js` is the same idea for Zephyr, on r128. The home page uses the plain copy in `talos/`.
+- **The loading screen:** `load.js`, one for all seven. It counts the download, the shaping and every graphics program, and waits for the first whole picture. `wait.js` is the small note for a view that needs a moment later on.
+- **Other shared files:** `nav.js` (menu, links, guide, text size, look and picture choice), `wing.js` (fleet menu, zoom buttons, next aircraft), `bronte-home.js` (all the home page says about Bronte), `sound.js`, `frame.js`, `sense.js`, `smooth.js`, `geo.js`, `brand.js`.
+- **Stamps:** scripts and changed pictures carry `?v=` and the first eight characters of their own hash, because browsers keep them for up to four hours. Change a file, change its stamp.
 - **`404.html`** is shown by GitHub Pages for any address under /nx that does not exist.
 - **Security rules:** nothing may load from outside except Google Fonts. cashio.us blocks everything else.
-- **To add an aircraft:** give it a line in `FLEET` in `nav.js` and a folder of the same name.

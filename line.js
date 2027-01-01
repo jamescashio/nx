@@ -1,4 +1,4 @@
-// Scroll the flight line: the camera walks past six aircraft while the sky runs from sunset to morning. Uses fleet.js for the drawing.
+// Scroll the flight line: the camera walks past the aircraft while the sky runs from sunset to morning. Uses fleet.js for the drawing.
 import { T, craft, TIMES, SKYU, U, skyMat, envMat, rampMat, names, lamp, clamp, mix, ss, V3, RAMP, lite } from './fleet.js';
 const NX = window.NX || { on: true, watch() {} }, R = document.documentElement, run = document.querySelector('.run'), hero = document.querySelector('.hero'), PI = Math.PI;
 const cv = document.createElement('canvas'); cv.className = 'sky'; cv.setAttribute('aria-hidden', 'true');
@@ -8,11 +8,11 @@ const GL = { antialias: true, powerPreference: 'high-performance', failIfMajorPe
 const clamp2 = (v, a, b) => v < a ? a : v > b ? b : v;
 const CAMY = 6.9, F = 3528, SPOT = {
   zephyr: { p: [-4.6, -39.5], yaw: -.42, s: 1, label: [-5.6, -33.4, 7.2, .0] },
-  helios: { p: [2.2, -69], yaw: -.36, s: 1, label: [2.7, -59.4, 8.6, .0] },
+  helios: { p: [2.2, -69], yaw: -.36, s: 1, label: [-0.2, -60.6, 8.6, .0] },
   tyto: { p: [-15.2, -63], yaw: -.62, s: 1, label: [-18.4, -54.5, 7.6, .0] },
   orion: { p: [-29, -150], yaw: -.30, s: .3048, label: [-31, -128, 21, .0] },
-  talos: { p: [23.4, -78], yaw: -.5, s: 1, label: [23.4, -66, 8.4, .0] },
-  chiron: { p: [9.0, -47.5], yaw: -2.62, s: 1, label: [9.6, -39.6, 7.6, .0] } };
+  talos: { p: [16.2, -97], yaw: -.5, s: 1, label: [15.0, -87, 7.8, .0] },
+  chiron: { p: [11.8, -48.5], yaw: -2.62, s: 1, label: [12.4, -40.4, 7.6, .0] } };
 const ORDER = ['zephyr', 'helios', 'tyto', 'orion', 'talos', 'chiron'], LIST = ['zephyr', 'helios', 'tyto', 'orion', 'talos', 'chiron'];
 // each stop: camera angle from the nose (degrees), how far it swings, height, distance and aim, all in aircraft lengths; side = where the words go
 const STOP = {
@@ -21,8 +21,11 @@ const STOP = {
   tyto: { a: [46, 4], h: [.22, .34], d: [1.44, 1.36], aim: [0, .5], fov: 33 },
   orion: { a: [-56, -20], h: [.05, .075], d: [1.10, .98], aim: [.02, .50], fov: 40 },
   talos: { a: [38, 92], h: [.20, .32], d: [1.85, 1.85], aim: [0, .56], fov: 33 },
-  chiron: { a: [-34, -76], h: [.18, .22], d: [1.42, 1.36], aim: [.0, .50], fov: 33 } };
-const TOD = [[0, 0], [.45, 0], [1, .3], [2, 1], [2.75, 1.7], [3, 2], [3.4, 2], [4, 3], [5, 3.5], [6, 4], [6.6, 4], [7, 3.25], [8, 3.1]];
+  chiron: { a: [-34, -76], h: [.16, .20], d: [1.40, 1.34], aim: [.0, .50], fov: 33 } };
+// one more aircraft can join from its own page. Everything below counts the aircraft in ORDER
+const NEW = window.NX7?.k; if (NEW) { SPOT[NEW] = NX7.line.spot; STOP[NEW] = NX7.line.stop; ORDER.push(NEW); LIST.push(NEW); }
+const K = ORDER.length, X = K - 6;
+const TOD = [[0, 0], [.45, 0], [1, .3], [2, 1], [2.75, 1.7], [3, 2], [3.4, 2], [4, 3], [5, 3.5], [6, 4], ...(X ? [[6 + X, 4]] : []), [6.6 + X, 4], [7 + X, 3.25], [8 + X, 3.1]];
 
 let ren, scene, cam, mir, refl, sky, ramp, rampM, env, envScene, pm, envRT, sunL, hemi, cabin, fill, fleet = {}, ready = false, P = 0, Pw = 0, time = 0, drag = { x: 0, y: 0, tx: 0, ty: 0 }, dpr = 1, W = 1, H = 1, live = true, lastTod = -9, vis = true, lights = [], glows = [], small = false, q = 1;
 const curve = (K, p) => { let i = 0; while (i < K.length - 2 && p > K[i + 1][0]) i++; const [a, va] = K[i], [b, vb] = K[i + 1]; return mix(va, vb, ss(a, b, clamp(p, a, b))); };
@@ -36,16 +39,16 @@ function bakeEnv(td) { if (Math.abs(td - lastTod) < .035 && envRT) return; lastT
 
 // ---------- where everything is at scroll position p ----------
 const tmp = V3(0, 0, 0), Y = V3(0, 1, 0);
-function pose(c, i, p) {  // i = 1..6 stop number; the aircraft leaves once the camera moves on
+function pose(c, i, p) {  // i = 1..K stop number; the aircraft leaves once the camera moves on
   const s = SPOT[c.name], fwd = V3(Math.cos(s.yaw), 0, -Math.sin(s.yaw)), r = c.root; let k = clamp((p - i - .42) / .95); r.position.set(s.p[0], 0, s.p[1]); r.rotation.set(0, s.yaw, 0, 'YXZ'); c.body.rotation.set(0, 0, 0); let pitch = 0, roll = 0; const v = c.name === 'talos' || c.name === 'chiron';
   if (v) { const lift = ss(i - .42, i + .30, p); r.position.y += lift * (c.name === 'talos' ? 1.9 : 1.15) * (1 + .03 * Math.sin(time * 1.3)); roll = .012 * Math.sin(time * .9) * lift; pitch = .01 * Math.sin(time * .7) * lift; }
   if (k > 0) { const e = k * k, L = c.size.x; if (v) { r.position.addScaledVector(fwd, e * 190); r.position.y += ss(0, .7, k) * 26 + e * 40; pitch -= .20 * ss(0, .3, k) * (1 - .4 * k); roll += .16 * ss(.25, .7, k); r.rotation.y += .5 * ss(.2, 1, k); }
-    else { const u = ss(.26, 1, k); r.position.addScaledVector(fwd, e * (230 + L * 3)); r.position.y += u * u * (62 + L); pitch += .24 * ss(.22, .45, k) * (1 - .25 * k); if (c.name === 'zephyr') roll += ss(.45, .95, k) * PI * 2; } }
+    else { const u = ss(.26, 1, k); r.position.addScaledVector(fwd, e * (230 + L * 3) * (c.name === NEW ? 2.3 : 1)); r.position.y += u * u * (62 + L); pitch += .24 * ss(.22, .45, k) * (1 - .25 * k); if (c.name === 'zephyr') roll += ss(.45, .95, k) * PI * 2; } }
   r.rotation.z = pitch; r.rotation.x = roll; c.power = k > 0 ? 1 : ss(i + .10, i + .36, p); c.gone = k >= 1; r.visible = !c.gone;
 }
-// the closing shot: all six together above the clouds
-const FORM = { helios: [11, 0, 0], zephyr: [9, 1.4, -14], tyto: [2, -.6, 18.5], chiron: [-8, .6, 27], talos: [-3, -1.2, -28], orion: [-25, -3.5, 1] };
-function haul(p) { const t = fleet.truck; if (!t) return; const s = SPOT.orion, k = p < 1.5 ? 1 : ss(3.62, 4.18, p), x = (k - 1) * 74; t.root.visible = p < 6.78 && (p < 1.5 || p > 3.5); t.root.position.set(s.p[0] + Math.cos(s.yaw) * x, 0, s.p[1] - Math.sin(s.yaw) * x); t.root.rotation.set(0, s.yaw, 0); }
+// the closing shot: all of them together above the clouds
+const FORM = { helios: [11, 0, 0], zephyr: [9, 1.4, -14], tyto: [2, -.6, 18.5], chiron: [-8, .6, 27], talos: [-3, -1.2, -28], orion: [-25, -3.5, 1], ...(NEW ? { [NEW]: NX7.line.form } : {}) };
+function haul(p) { const t = fleet.truck; if (!t) return; const s = SPOT.orion, k = p < 1.5 ? 1 : ss(3.62, 4.18, p), x = (k - 1) * 74; t.root.visible = p < 6.78 + X && (p < 1.5 || p > 3.5); t.root.position.set(s.p[0] + Math.cos(s.yaw) * x, 0, s.p[1] - Math.sin(s.yaw) * x); t.root.rotation.set(0, s.yaw, 0); }
 function form(c, u) { const f = FORM[c.name], t = time; c.root.visible = true; c.root.position.set(f[0] + 1.2 * Math.sin(t * .31 + f[2]), 900 + f[1] + .5 * Math.sin(t * .5 + f[0]), f[2] + .6 * Math.cos(t * .37 + f[0])); c.root.rotation.set(.03 * Math.sin(t * .41 + f[2]) + (c.name === 'zephyr' ? PI * 2 * ss(.42, .74, u) : 0), 0, .02 * Math.sin(t * .33 + f[0]), 'YXZ'); c.power = 1; c.gone = false; }
 
 const cA = { pos: V3(0, 0, 0), aim: V3(0, 0, 0), fov: 24, sx: 0, sy: 0 }, cB = { pos: V3(0, 0, 0), aim: V3(0, 0, 0), fov: 24, sx: 0, sy: 0 };
@@ -63,11 +66,11 @@ const dA = V3(0, 0, 0), dB = V3(0, 0, 0);
 const lerpCam = (a, b, w, arc) => { dA.copy(a.aim).sub(a.pos); dB.copy(b.aim).sub(b.pos); const la = dA.length(), lb = dB.length(), pa = Math.asin(dA.y / la), pb = Math.asin(dB.y / lb), ya = Math.atan2(dA.z, dA.x); let dy = Math.atan2(dB.z, dB.x) - ya; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); const y = ya + dy * w, pt = mix(pa, pb, w), L = mix(la, lb, w);
   a.pos.lerp(b.pos, w); a.pos.y += arc * Math.sin(PI * w); a.aim.set(a.pos.x + Math.cos(y) * Math.cos(pt) * L, a.pos.y + Math.sin(pt) * L, a.pos.z + Math.sin(y) * Math.cos(pt) * L); for (const k of ['fov', 'sx', 'sy']) a[k] = mix(a[k], b[k], w); return a; };
 function place(p) {
-  const high = p > 6.78; SKYU.tree.value = high ? 0 : 1; ramp.visible = !high; for (const l of lights) l.visible = !high;
-  LIST.forEach((n, i) => { const c = fleet[n]; if (c) high ? form(c, clamp((p - 6.78) / 1.22)) : pose(c, i + 1, p); });
+  const high = p > 6.78 + X; SKYU.tree.value = high ? 0 : 1; ramp.visible = !high; for (const l of lights) l.visible = !high;
+  LIST.forEach((n, i) => { const c = fleet[n]; if (c) high ? form(c, clamp((p - 6.78 - X) / 1.22)) : pose(c, i + 1, p); });
   const all = 1 - ss(.45, .8, p); LIST.forEach((n, i) => { rampM.uniforms.na.value[i] = Math.max(all, 1 - ss(.45, .7, Math.abs(p - ORDER.indexOf(n) - 1))); });
-  haul(p); let o; if (high) o = lastCam(cA, clamp((p - 6.78) / 1.22)); else { const i = clamp(Math.floor(p + .5), 0, 6); if (i === 0 || p < .82) { heroCam(cA); const b = stopCam(cB, 1, Math.max(p, .5)); o = lerpCam(cA, b, ss(.16, .82, p), 1.2); } else { const j = Math.floor(p), f = p - j; if (j >= 1 && f > .40 && j < 6) { stopCam(cA, j, p); stopCam(cB, j + 1, p); o = lerpCam(cA, cB, ss(.44, .88, f), j === 3 ? 9 : j === 4 ? 12 : 2.2); } else o = stopCam(cA, Math.max(1, f > .9 ? Math.min(6, j + 1) : j), p); } if (p > 6.4 && fleet.chiron) { const c = fleet.chiron.root.position, w = ss(6.4, 6.6, p); o.pos.y += ss(6.42, 6.8, p) * 16; o.aim.lerp(tmp.set(c.x, c.y + 1.5, c.z), w); o.fov = mix(o.fov, o.fov * .62, ss(6.42, 6.78, p)); o.sx *= 1 - w; } }
-  if (!high) for (const n of LIST) { const c = fleet[n]; if (c && c.root.visible && p > .3 && !(Math.abs(p - ORDER.indexOf(n) - 1) < .5) && c.root.position.distanceTo(o.pos) < Math.max(c.size.x, c.size.z) * .82) c.root.visible = false; if (small && c && c.root.visible && p > .6 && p < 6.6) { const s = fleet[ORDER[clamp(Math.round(p), 1, 6) - 1]]; if (s && s !== c && n !== 'orion' && c.root.position.distanceTo(o.pos) < s.root.position.distanceTo(o.pos) * 1.05) c.root.visible = false; } }
+  haul(p); let o; if (high) o = lastCam(cA, clamp((p - 6.78 - X) / 1.22)); else { const i = clamp(Math.floor(p + .5), 0, K); if (i === 0 || p < .82) { heroCam(cA); const b = stopCam(cB, 1, Math.max(p, .5)); o = lerpCam(cA, b, ss(.16, .82, p), 1.2); } else { const j = Math.floor(p), f = p - j; if (j >= 1 && f > .40 && j < K) { stopCam(cA, j, p); stopCam(cB, j + 1, p); o = lerpCam(cA, cB, ss(.44, .88, f), j === 3 ? 9 : j === 4 ? 12 : 2.2); } else o = stopCam(cA, Math.max(1, f > .9 ? Math.min(K, j + 1) : j), p); } const e = fleet[ORDER[K - 1]]; if (p > 6.4 + X && e) { const c = e.root.position, w = ss(6.4 + X, 6.6 + X, p); o.pos.y += ss(6.42 + X, 6.8 + X, p) * 16; o.aim.lerp(tmp.set(c.x, c.y + 1.5, c.z), w); o.fov = mix(o.fov, o.fov * .62, ss(6.42 + X, 6.78 + X, p)); o.sx *= 1 - w; } }
+  if (!high) for (const n of LIST) { const c = fleet[n]; if (c && c.root.visible && p > .3 && !(Math.abs(p - ORDER.indexOf(n) - 1) < .5) && c.root.position.distanceTo(o.pos) < Math.max(c.size.x, c.size.z) * .82) c.root.visible = false; if (small && c && c.root.visible && p > .6 && p < 6.6 + X) { const s = fleet[ORDER[clamp(Math.round(p), 1, K) - 1]]; if (s && s !== c && n !== 'orion' && c.root.position.distanceTo(o.pos) < s.root.position.distanceTo(o.pos) * 1.05) c.root.visible = false; } }
   // look around by dragging; a little drift with the mouse
   const dx = drag.x, dy = drag.y; if (dx || dy) { tmp.copy(o.pos).sub(o.aim); tmp.applyAxisAngle(Y, -dx * 1.9); const rr = tmp.length(), e = clamp(Math.asin(tmp.y / rr) + dy * .8, high ? -.4 : .02, 1.2), xz = Math.hypot(tmp.x, tmp.z) || 1; tmp.set(tmp.x / xz * Math.cos(e) * rr, Math.sin(e) * rr, tmp.z / xz * Math.cos(e) * rr); o.pos.copy(o.aim).add(tmp); if (!high) o.pos.y = Math.max(.6, o.pos.y); }
   // on a narrow screen the first view crops its sides: slide the painted names in, so TYTO and TALOS stay whole
@@ -78,7 +81,7 @@ function place(p) {
 function parts(dt) {
   for (const n in fleet) { const c = fleet[n]; c.pw = mix(c.pw || 0, c.power, 1 - Math.exp(-dt * (c.power > .99 ? 4 : 1.8))); if (c.pw < .004 && !c.power) c.pw = 0; for (const s of c.spins) { s.th = (s.th || 0) + s.w * c.pw * dt; s.g.quaternion.setFromAxisAngle(s.ax, s.th); s.disc.material.opacity = ss(.35, 1, c.pw) * (s.kind === 'rotor' ? .30 : .55); s.disc.visible = c.pw > .3; } }
   const nt = U.nite.value; for (const g of glows) { const on = g.c.root.visible; g.m.visible = on; if (!on) continue; let k = g.k === 'strobe' ? (((time * .8 + g.o) % 1) < .06 ? 1 : 0) : g.k === 'beacon' ? Math.pow(.5 + .5 * Math.sin(time * 4 + g.o * 6), 6) : mix(.55, 1, nt); g.m.material.opacity = k * mix(.75, 1, nt); }
-  const i = clamp(Math.round(P), 1, 6), c = fleet[ORDER[i - 1]]; if (c) { const s = SPOT[c.name], f = c.name === 'helios' ? 1.3 : c.name === 'chiron' ? 1.2 : 0; cabin.position.set(s.p[0] + Math.cos(s.yaw) * f, c.root.position.y + c.size.y * .52, s.p[1] - Math.sin(s.yaw) * f); cabin.intensity = (c.name === 'helios' ? 16 : 5) * ss(.6, 1.6, curve(TOD, P)) * (1 - ss(2.9, 3.4, curve(TOD, P))) * (1 - ss(.35, .6, Math.abs(P - i))); }
+  const i = clamp(Math.round(P), 1, K), c = fleet[ORDER[i - 1]]; if (c) { const s = SPOT[c.name], f = c.name === 'helios' ? 1.3 : c.name === 'chiron' ? 1.6 : c.name === NEW ? 2.4 : 0; cabin.position.set(s.p[0] + Math.cos(s.yaw) * f, c.root.position.y + c.size.y * .52, s.p[1] - Math.sin(s.yaw) * f); cabin.intensity = (c.name === 'helios' ? 16 : 5) * ss(.6, 1.6, curve(TOD, P)) * (1 - ss(2.9, 3.4, curve(TOD, P))) * (1 - ss(.35, .6, Math.abs(P - i))); }
 }
 const cl = [], tm = new T.Matrix4(), bias = new T.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1);
 function draw() {

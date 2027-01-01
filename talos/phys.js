@@ -1,4 +1,7 @@
 // Talos physics. SI units inside, imperial first on the page. No stored answers: every number is worked out from these rules each time.
+// sizing.js holds what takes a longer sum: blade losses, burning cells, landings. science/talos_sizing.py writes it, and checks this file against its own copy of these rules.
+import { S } from './sizing.js';
+export { S };
 export const G0 = 9.80665, LB = .45359237, FT = .3048, KT = .514444, NM = 1852, HP = .745699872;
 const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, lerp = (a, b, t) => a + (b - a) * t, sstep = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 
@@ -17,7 +20,7 @@ export const DRY = PARTS.slice(0, 7).reduce((a, p) => a + p[2], 0);
 // The whole pack, case and cooling included, in watt hours a kilogram. The best fast cell on sale gives 400 at 10C, and a fifth of the weight for the case, cooling and wiring is an assumption. WHX is the cautious figure: NASA's X-57 made 225 Wh/kg cells into a 149 Wh/kg pack, 66 percent, and the same share of 400 is 265
 export const WH = 320, WHX = 265;
 export const MODES = {
-  A: { n: 'Sprint', sub: 'all electric, the lightest', pack: 72.04, wh: WH, cargo0: 1000, body: .62, cRate: 8, sig: 1 },
+  A: { n: 'Sprint', sub: 'all electric, the lightest', pack: 87, wh: WH, cargo0: 1000, body: .62, cRate: 8, sig: 1 },
   // The brief holds the Long pack at 250 kg, so the two saddle fairings, six hangers, cables and coolant lines (hw, an estimate) come out of the battery: 140.60 kg less 6.5 kg
   B: { n: 'Long pack', sub: 'all electric, nearly twice the battery', pack: 134.10, hw: 6.5, wh: WH, cargo0: 1000, body: .66, cRate: 8, sig: 1 },
   // Turbine, generator and tank weights: PBS TS100 at 61.3 kg and 160 kW all day, a 160 kW class generator, then mounts, filter, exhaust and firewall. tank: two 20 US gal (75 L) aluminium tanks at about 4 kg each, with straps, pump, lines and hangers. hw: the tray, door and cable of the battery in the nose floor. Both are estimates
@@ -45,11 +48,18 @@ export const UP = {
   blade: ['Wider blades and tip weights', 4.63, 'Blades 6.5 in (16.5 cm) wide, with 1 lb (0.44 kg) in each tip. More lift in hand before the blades stall, and rotors that keep turning longer if power is lost.'],
   crew: ['Crew lights and charge port', .7, 'A light bar on the nose, red strips on the tail, and a plug on the left side. The weight is an estimate.'],
   wire: ['Full wiring and cooled computers', 4.1, 'About 135 ft (41 m) of power and data lines, slip rings for both rotors, and a cold plate under the three computers on the halo’s battery loop, with outside air as the backup.'],
+  // Round three, December 31, 2026. The sums are in science/talos_sizing.py. The weights are estimates
+  taper: ['Tapered blades', S.m.taper, `Each blade narrows from ${(S.blade.root / .0254).toFixed(1)} in (${(S.blade.root * 100).toFixed(0)} cm) at the root to ${(S.blade.tip / .0254).toFixed(1)} in (${(S.blade.tip * 100).toFixed(0)} cm) at the tip, with 12° of twist. The lift spreads more evenly along it, so hovering takes ${(S.blade.saves * 100).toFixed(1)}% less rotor power. The wider root makes the set heavier, which gives a little of that back.`],
+  bus: ['Two power buses and a tie', S.m.bus, 'The supply is split in two halves that share nothing, with three lift motors on each. If one half dies, a fuse cuts it off and a switch joins all six motors to the half that is left.'],
+  walls: ['Fire walls between the cells', S.walls.per * 72.04, `A sheet of ceramic wool ${(S.walls.mm / 25.4).toFixed(2)} in (${S.walls.mm} mm) thick stands between every two battery cells. If one cell burns, its neighbors stay under ${Math.round(S.walls.near * 1.8 + 32)}°F (${S.walls.near}°C), below the ${Math.round(S.walls.trig * 1.8 + 32)}°F (${S.walls.trig}°C) that would set them off, as long as the coolant runs.`],
+  look: ['Long look lidar', S.m.look, `A stronger lidar in the chin turret. It is counted on to see a thin wire ${Math.round(S.look.see / .3048 / 10) * 10} ft (${S.look.see} m) ahead, twice as far as before. That figure is an assumption.`],
+  strut: ['Crush struts in the legs', S.m.strut, `A core in each lower leg that crushes once in a hard landing, over ${(S.strut.stroke / .0254).toFixed(1)} in (${S.strut.stroke * 100} cm). It raises the hardest landing it can take from ${Math.round(S.strut.old / .3048)} to ${Math.round(S.strut.new / .3048)} ft a second (${S.strut.old.toFixed(1)} to ${S.strut.new.toFixed(1)} m/s).`],
   // Winch plates, rings, blocks and line guides 3.3 kg (aluminium, titanium bolts); the shell's own ribs, edges and rims 2.0 kg (carbon, 0.4 to 0.5 mm); leg flanges and end plates 2.5 kg; foot arms and ribs .5 kg
   fit: ['Mounts, ribs and small fittings', 8.3, 'The plates that hold both winches, 7.3 lb (3.3 kg). The ribs and rims inside the shell, 4.4 lb (2.0 kg). The flanges at the top of each leg, 5.5 lb (2.5 kg). The arms at each foot, 1.1 lb (0.5 kg). Worked out from the drawing, so these are estimates.']
 };
-// The body battery is back at 158.8 lb (72.04 kg). A pack with a realistic weight needs all of it to finish the daily round trip, and that takes the Sprint a little under 4 to 1.
-export const packOf = c => MODES[c.mode].pack, bodyPack = () => MODES.A.pack;
+// Round four, December 31, 2026: the Sprint's battery grows from 158.8 lb (72.04 kg) to 191.8 lb (87 kg). Half of it can then just hold a ton in the hover on a standard day at sea level, and the empty aircraft still weighs no more than the 661 lb (300 kg) its parachute is rated for. Both limits meet here, so it cannot grow further without a bigger canopy.
+// The Long pack keeps the smaller body battery, so that its two halves stay close to equal.
+export const BODYB = 72.04, packOf = c => MODES[c.mode].pack, bodyPack = c => c.mode === 'B' ? BODYB : MODES.A.pack;
 // The wider blade set weighs a tenth more on the 35.4 ft (10.8 m) rotor, 2.87 kg, and the four tip weights 1.76 kg. 
 export const BLADE = { wide: .165, tip: .44 };
 // Three ways to load the pod. Every load stands on the same tray, which counts as part of the load, not of the aircraft. Weights are estimates.
@@ -59,7 +69,9 @@ export const LOADING = {
   hand: { n: 'By hand', kg: 0, tray: 1, d: 'The empty pod is light enough for two people to lift over the load before Talos arrives. Talos then only has to pick up the hook.' },
   swap: { n: 'Swap pods', kg: 1.5, spare: 1, tray: 1, d: 'Loaded pods wait on the ground, each on its own tray. Talos sets one down, steps over the next and locks on.' }
 };
-export const DISC = [9.6, 10.8], upAll = v => Object.fromEntries(Object.keys(UP).map(k => [k, v])), upOn = (c, k) => !!c.up?.[k] && !(k === 'legs' && c.mode === 'A'), podFits = c => !!CARGO[c.cargo]?.fits, podOn = c => upOn(c, 'pod') && podFits(c), upKg = c => Object.keys(UP).reduce((a, k) => a + (upOn(c, k) && (k !== 'pod' || podFits(c)) ? UP[k][1] : 0), 0) + (podOn(c) ? LOADING[c.way]?.kg || 0 : 0);
+// the fire walls grow with the battery they stand in
+export const upW = (c, k) => k === 'walls' ? S.walls.per * (c.pack ?? packOf(c)) : UP[k][1];
+export const DISC = [9.6, 10.8], upAll = v => Object.fromEntries(Object.keys(UP).map(k => [k, v])), upOn = (c, k) => !!c.up?.[k] && !(k === 'legs' && c.mode === 'A'), podFits = c => !!CARGO[c.cargo]?.fits, podOn = c => upOn(c, 'pod') && podFits(c), upKg = c => Object.keys(UP).reduce((a, k) => a + (upOn(c, k) && (k !== 'pod' || podFits(c)) ? upW(c, k) : 0), 0) + (podOn(c) ? LOADING[c.way]?.kg || 0 : 0);
 export const kitOn = (c, k) => !!c.kit?.[k], CHUTE = { A: 7.3, B: 10.45, T: 10.45 }, kitW = (c, k) => k === 'chute' ? CHUTE[c.mode] : KIT[k][1], kitKg = c => Object.keys(KIT).reduce((a, k) => a + (kitOn(c, k) ? kitW(c, k) : 0), 0), kitAll = v => Object.fromEntries(Object.keys(KIT).map(k => [k, v]));
 export const CARGO = {
   pallet: { n: 'Pallet', full: 'One ton pallet', kg: 1000, cda: 1.15, dim: [2.4, 1.15, 1.8], iz: 750, plan: 4.3, fits: 1, d: 'Dense crates under a net. The load the one ton claim is checked with.' },
@@ -94,7 +106,7 @@ export const STA = { tail: -3.55, frame: -.15, avio: 1.37, eyes: .38, legs: .10,
 export const CGLIM = .03;
 export function balance(c) {
   const M = MODES[c.mode], a = aircraft(c), W = Object.fromEntries(PARTS.map(p => [p[0], p[2]])), px = M.eng ? STA.nosePack : STA.pack;
-  let m = W.tail * STA.tail + (W.spine - (c.wing ? 0 : WING.kg)) * STA.frame + W.avio * STA.avio + ((kitOn(c, 'sight') ? KIT.sight[1] : 0) + (kitOn(c, 'guard') ? KIT.guard[1] - GLZ.kg : 0)) * STA.eyes + (kitOn(c, 'guard') ? GLZ.kg * GLZ.x : 0) + (kitOn(c, 'link') ? 1.1 * STA.link : 0) + (upOn(c, 'legs') ? UP.legs[1] * STA.legs : 0) + (upOn(c, 'swap') ? UP.swap[1] * px : 0) + (upOn(c, 'crew') ? UP.crew[1] * STA.frame : 0) + (upOn(c, 'fit') ? UP.fit[1] * STA.frame : 0) + (upOn(c, 'wire') ? UP.wire[1] * .55 : 0);
+  let m = W.tail * STA.tail + (W.spine - (c.wing ? 0 : WING.kg)) * STA.frame + W.avio * STA.avio + ((kitOn(c, 'sight') ? KIT.sight[1] : 0) + (kitOn(c, 'guard') ? KIT.guard[1] - GLZ.kg : 0)) * STA.eyes + (kitOn(c, 'guard') ? GLZ.kg * GLZ.x : 0) + (kitOn(c, 'link') ? 1.1 * STA.link : 0) + (upOn(c, 'legs') ? UP.legs[1] * STA.legs : 0) + (upOn(c, 'swap') ? UP.swap[1] * px : 0) + (upOn(c, 'crew') ? UP.crew[1] * STA.frame : 0) + (upOn(c, 'fit') ? UP.fit[1] * STA.frame : 0) + (upOn(c, 'wire') ? UP.wire[1] * .55 : 0) + (upOn(c, 'bus') ? upW(c, 'bus') * px : 0) + (upOn(c, 'walls') ? upW(c, 'walls') * px : 0) + (upOn(c, 'look') ? upW(c, 'look') * GLZ.x : 0) + (upOn(c, 'strut') ? upW(c, 'strut') * STA.legs : 0);
   if (M.eng) m += (a.pack + M.hw) * px + M.eng * STA.eng + M.genKg * STA.gen + M.inst * STA.inst + (M.tank + a.fuel) * STA.tanks;
   else m += Math.min(a.pack, bodyPack(c)) * STA.pack + (Math.max(0, a.pack - bodyPack(c)) + (M.hw || 0)) * STA.saddle;
   const x = m / a.kg, lim = CGLIM * (c.D || DISC[0]) / 2; return { x, lim, ok: Math.abs(x) <= lim, m, kg: a.kg, xLoad: m / (a.kg + (c.kg || 0)) };
@@ -109,7 +121,7 @@ export const bladeKg = c => PARTS[0][2] * (c.D / 9.6) ** 1.34 * chordA(c) / .15 
 // Hub caps take .045 m2 (0.5 sq ft) off the drag, 8% of the body's. NASA's tunnel tests of a hub cap and a shaped pylon together cut a model helicopter's drag by up to 20.8% (TM 4540), so this is on the careful side.
 // One flight condition. V in m/s, load true or false, climb in m/s.
 export function power(c, { V = 0, load = true, climb = 0, guard = false } = {}) {
-  const A = Math.PI * c.D * c.D / 4, at = air(c.alt, c.oat - (15 - .0065 * c.alt)), rho = at.rho, ac = aircraft(c), kg = ac.kg + (load ? c.kg + rig(c) : 0), W = kg * G0, q = .5 * rho * V * V, sig = BLD.n * chordOf(c) / (Math.PI * c.D / 2), cd0 = BLD.cd0 * (c.owl ? 1.018 : 1);
+  const A = Math.PI * c.D * c.D / 4, at = air(c.alt, c.oat - (15 - .0065 * c.alt)), rho = at.rho, ac = aircraft(c), kg = ac.kg + (load ? c.kg + rig(c) : 0), W = kg * G0, q = .5 * rho * V * V, sig = BLD.n * chordOf(c) / (Math.PI * c.D / 2), tp = upOn(c, 'taper'), kap = tp ? S.blade.kap : BLD.kap, cd0 = (tp ? S.blade.cd0 : BLD.cd0) * (c.owl ? 1.018 : 1);
   const push = guard ? 0 : 0; void push; // the rotors do all the pulling
   // stub wings carry up to 14% at 62 kt and 22% at 95 kt, as long as they do not stall
   let Lw = 0, Dw = 0; if (c.wing && V > 4) { const kt = V / KT, want = W * clamp(.14 + .08 * (kt - 62) / 33, .05, .22), cl = Math.min(1.4, want / (q * WING.S)), ar = WING.span ** 2 / WING.S; Lw = cl * q * WING.S; Dw = (WING.cd0 + cl * cl / (Math.PI * WING.e * ar)) * q * WING.S; }
@@ -118,11 +130,13 @@ export function power(c, { V = 0, load = true, climb = 0, guard = false } = {}) 
   let T = Math.hypot(W - Lw, res), vi = 0, vh = 0;
   // rotor wash pressing down on a load tucked close under the rotors. A long line moves it out of the fastest air.
   const close = load && c.kg > 0 ? 1 - .6 * clamp((c.cable - .5) / 17.5) : 0, slow = 1 - sstep(6, 18, V);
-  let dl = 0; for (let k = 0; k < 3; k++) { vh = Math.sqrt((T + dl) / (2 * rho * A)); vi = vi || vh; for (let i = 0; i < 12; i++) { const a = V * Math.cos(alpha), b = V * Math.sin(alpha) + vi; vi = .5 * vi + .5 * vh * vh / Math.max(.01, Math.hypot(a, b)); } dl = slow * close * .5 * rho * (1.45 * vi) ** 2 * 1.1 * CARGO[c.cargo].plan * .42; }
+  // The wash also presses on Talos itself: the back of the body, the stub wings and the legs. The page left this out until December 31, 2026. It costs about 1% more power in the hover
+  const own = S.wash.cda - (c.wing ? 0 : S.wash.wing * .9 * (1.2 / 1.45) ** 2);
+  let dl = 0; for (let k = 0; k < 3; k++) { vh = Math.sqrt((T + dl) / (2 * rho * A)); vi = vi || vh; for (let i = 0; i < 12; i++) { const a = V * Math.cos(alpha), b = V * Math.sin(alpha) + vi; vi = .5 * vi + .5 * vh * vh / Math.max(.01, Math.hypot(a, b)); } dl = slow * .5 * rho * (1.45 * vi) ** 2 * (close * 1.1 * CARGO[c.cargo].plan * .42 + own); }
   T += dl;
   // electric motors can turn slower when there is less to lift, which keeps the blades at their best angle
   const need = Math.sqrt(T / (rho * A * sig * BLD.cts)), tip = clamp(need, BLD.tipLo, c.tip), mu = V / tip, cts = T / (rho * A * tip * tip * sig);
-  const ind = BLD.kap * T * vi, prof = rho * A * tip ** 3 * sig * cd0 / 8 * (1 + 4.65 * mu * mu), par = res * V, up = W * climb, pus = 0, rotor = ind + prof + par + up, shaft = rotor + pus, hotel = DRIVE.hotel + (kitOn(c, 'halo') ? 250 : 0) + (kitOn(c, 'link') ? 60 : 0) + (kitOn(c, 'sight') ? 90 : 0) + (kitOn(c, 'guard') ? 60 : 0) + (load && c.kg > 0 ? CARGO[c.cargo].draw || 0 : 0), elec = shaft / etaOf(c) + hotel;
+  const ind = kap * T * vi, prof = rho * A * tip ** 3 * sig * cd0 / 8 * (1 + 4.65 * mu * mu), par = res * V, up = W * climb, pus = 0, rotor = ind + prof + par + up, shaft = rotor + pus, hotel = DRIVE.hotel + (kitOn(c, 'halo') ? 250 : 0) + (kitOn(c, 'link') ? 60 : 0) + (kitOn(c, 'sight') ? 90 : 0) + (kitOn(c, 'guard') ? 60 : 0) + (load && c.kg > 0 ? CARGO[c.cargo].draw || 0 : 0), elec = shaft / etaOf(c) + hotel;
   const rpm = tip / (c.D / 2) * 60 / (2 * Math.PI), crate = elec / (ac.kwh * 1e3);
   return { kg, W, ac, rho, at, A, sig, Lw, Dw, drag, cda, res, alpha, T, dl, vh, vi, tip, mu, cts, ind, prof, par, up, pus, rotor, shaft, elec, hotel, V, rpm, crate, fm: T * vh / (ind + prof), DL: kg / A, torque: (ind + prof + par + up) / 2 / (tip / (c.D / 2)), Tpush: 0, cone: T / 4 * .72 * (c.D / 2) / (bladeI(c) * (tip / (c.D / 2)) ** 2),
     lim: { blades: cts > BLD.ctsMax, motors: rotor > peakOf(c), warm: rotor > contOf(c), pack: elec > ac.cMax + (MODES[c.mode].genTO || 0) * 1e3 } };
@@ -273,3 +287,14 @@ export function job(c0, o) {
   const ground = c.mode === 'T' ? GROUND.fuel : upOn(c, 'swap') ? GROUND.swap : GROUND.charge, out = r ? o.d / ((r.v1 - o.w) * KT) / 60 : 0, back = r ? o.d / ((r.v2 + o.w) * KT) / 60 : 0, fly = out + back + 103 / 60, cyc = fly + ground, trips = Math.max(1, Math.ceil(o.tons * 1000 / o.kg - 1e-6)); if (r && !r.fuel) r.fuel = 0;
   return { r, far, max, lims, worst, kg: o.kg, t2: k.t2, out, back, fly, ground, cyc, trips, total: trips * cyc - ground, rate: r ? o.kg / 1000 / (cyc / 60) : 0, sets: 1 + Math.ceil(GROUND.charge / cyc) };
 }
+// ---------- round three: how much is left when something fails ----------
+// The two halves of the supply. Sprint: half the body battery each. Long pack: the body battery, or the two saddle packs. Turbo: the turbine, or the battery. A battery gives 11 times its capacity an hour for a few minutes.
+export function halves(c) { const M = MODES[c.mode], k = c.wh * 11, body = Math.min(packOf(c), bodyPack(c)); return c.mode === 'T' ? [['the turbine', M.genTO * 1e3], ['the battery', packOf(c) * k]] : c.mode === 'B' ? [['the body battery', body * k], ['the saddle packs', (packOf(c) - body) * k]] : [['half of the battery', packOf(c) / 2 * k], ['half of the battery', packOf(c) / 2 * k]]; }
+// One half of the supply is gone. What the rotors can still have, and the speeds at which that carries the load level
+export function busOut(c) { const [n, w] = halves(c).reduce((a, b) => b[1] < a[1] ? b : a), tie = upOn(c, 'bus'), h = power(c, { guard: true }), have = Math.min((w - h.hotel) * etaOf(c), peakOf(c) * (tie ? 1 : .5)); let lo = null, hi = null; for (let kt = 0; kt <= 125; kt++) if (power(c, { V: kt * KT }).rotor <= have) { lo ??= kt; hi = kt; } const kg = h.rotor <= have ? c.kg : most(m => power({ ...c, kg: m }, { guard: true }).rotor <= have, 4000); return { name: n, have: have / 1e3, need: h.rotor / 1e3, hover: h.rotor <= have, lo, hi, kg }; }
+// The highest it can hover on a standard day, dT degrees warmer, with a tenth of the blades' lift still in hand. dead: how many lift motors are out
+export function ceiling(c, { dead = 0, dT = 0, load = true } = {}) { const P1 = contOf(c) * (upOn(c, 'mods') ? (DRIVE.n - dead) / DRIVE.n : 1), ok = h => { const p = power({ ...c, alt: h, oat: 15 - .0065 * h + dT }, { load, guard: true }); return p.rotor <= P1 && p.cts <= BLD.ctsMax / 1.1 && p.elec <= p.ac.cMax + (MODES[c.mode].genTO || 0) * 1e3; }; return most(ok, 6000); }
+// what a contest entry leaves at home: the kit but for the halo, and the round three parts that only guard against failures
+export const bareOf = q => ({ ...q, kit: { ...kitAll(false), halo: q.kit?.halo }, up: { ...q.up, bus: false, walls: false, look: false, strut: false } });
+// how fast it may fly toward wires and still stop short of them
+export const wireKt = c => upOn(c, 'look') ? S.look.kt : S.look.ktOld;

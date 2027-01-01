@@ -39,12 +39,14 @@ function material(kind, pal, atlas) {
   };
   m.customProgramCacheKey = () => 'fleet-' + kind; return m;
 }
-const SPIN = { helios: [['x', 26, 'prop'], ['x', -26, 'prop'], ['x', 34, 'fan']], tyto: Array.from({ length: 6 }, (_, i) => ['x', i % 2 ? 24 : -24, 'fan']), talos: [['y', 9, 'rotor'], ['y', -9, 'rotor']], chiron: [['y', 9, 'rotor'], ['x', 26, 'fan'], ['x', -26, 'fan'], ['x', 24, 'prop']], zephyr: [['x', 30, 'fan'], ['x', -30, 'fan']], orion: [['x', 14, 'prop'], ['x', 14, 'prop'], ['x', -14, 'prop']], truck: [] };
+const SPIN = { helios: [['x', 26, 'prop'], ['x', -26, 'prop'], ['x', 34, 'fan']], tyto: Array.from({ length: 6 }, (_, i) => ['x', i % 2 ? 24 : -24, 'fan']), talos: [['y', 9, 'rotor'], ['y', -9, 'rotor']], chiron: [['y', 9, 'rotor'], ['x', 26, 'prop'], ['x', -26, 'prop']], zephyr: [['x', 30, 'fan'], ['x', -30, 'fan']], orion: [['x', 14, 'prop'], ['x', 14, 'prop'], ['x', -14, 'prop']], truck: [] };
+const FILE = { chiron: 'chiron4' };
+if (window.NX7) SPIN[NX7.k] = NX7.spin;
 let blurTex; const blur = () => { if (blurTex) return blurTex; const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); const cg = g.createConicGradient(0, 128, 128); for (let i = 0; i <= 48; i++) cg.addColorStop(i / 48, `rgba(210,220,235,${.10 + .10 * (.5 + .5 * sin(i * 2.1)) * (.6 + .4 * cos(i * .9))})`); g.fillStyle = cg; g.beginPath(); g.arc(128, 128, 126, 0, 7); g.fill(); g.globalCompositeOperation = 'destination-out'; const r = g.createRadialGradient(128, 128, 0, 128, 128, 126); r.addColorStop(0, 'rgba(0,0,0,1)'); r.addColorStop(.2, 'rgba(0,0,0,.6)'); r.addColorStop(.7, 'rgba(0,0,0,.15)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 256, 256); return blurTex = new T.CanvasTexture(c); };
 let half = false; export const lite = v => { half = v; };
 const loadTex = u => new Promise((ok, no) => new T.TextureLoader().load(u, t => { if (half) { const i = t.image, c = document.createElement('canvas'); c.width = i.width >> 1; c.height = i.height >> 1; c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); t.image = c; } ok(t); }, undefined, no));
 export async function craft(name, scale = 1) {
-  const [d, atlas] = await Promise.all([fetch(`m/${name}.json`).then(r => { if (!r.ok) throw new Error(name); return r.json(); }), loadTex(`m/${name}.webp`)]), D = decode(d, await unpack(d.z)); d.z = null;
+  const [d, atlas] = await (window.NX7?.k === name ? NX7.model().then(async ([d, w]) => [d, await loadTex(w)]) : Promise.all([fetch(`m/${FILE[name] || name}.json`).then(r => { if (!r.ok) throw new Error(name); return r.json(); }), loadTex(`m/${FILE[name] || name}.webp`)])), D = decode(d, await unpack(d.z)); d.z = null;
   atlas.flipY = false; atlas.colorSpace = T.SRGBColorSpace; atlas.anisotropy = 8; atlas.generateMipmaps = true; atlas.minFilter = T.LinearMipmapLinearFilter;
   const pal = palette(d.pal), M = { 0: material('solid', pal, atlas), 1: material('decal', pal, atlas), 2: material('glass', pal, atlas), 3: material('sheet', pal, atlas) }, root = new T.Group(), body = new T.Group(); root.add(body); body.scale.setScalar(scale); body.position.y = -d.box[0][1] * scale; root.name = name;
   const base = new T.BufferGeometry(); base.setAttribute('position', new T.BufferAttribute(D.pos, 3)); base.setAttribute('normal', new T.BufferAttribute(D.nor, 4, true)); base.setAttribute('at', new T.BufferAttribute(D.uv, 2, true)); base.setAttribute('tint', new T.BufferAttribute(D.col, 4, true)); base.setAttribute('ex', new T.BufferAttribute(D.ex, 2));
@@ -85,11 +87,12 @@ const envMat = () => new T.ShaderMaterial({ uniforms: SKYU, side: T.BackSide, de
 
 // ---------- ramp ----------
 const RAMP = { size: 460 };
-function names(list) { const c = document.createElement('canvas'); c.width = 2048; c.height = 1536; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; list.forEach((n, i) => { g.save(); g.translate(1024 * (i % 2) + 512, 512 * (i >> 1) + 256); g.font = '600 200px Archivo, Helvetica, Arial, sans-serif'; if ('fontStretch' in g) g.fontStretch = 'expanded'; const w = g.measureText(n).width; g.scale(min(1, 940 / w), 1); g.fillText(n, 0, 0); g.restore(); }); const t = new T.CanvasTexture(c); t.anisotropy = 16; return t; }
+function names(list) { const c = document.createElement('canvas'); c.width = 2048; c.height = 512 * Math.ceil(list.length / 2); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; list.forEach((n, i) => { g.save(); g.translate(1024 * (i % 2) + 512, 512 * (i >> 1) + 256); g.font = '600 200px Archivo, Helvetica, Arial, sans-serif'; if ('fontStretch' in g) g.fontStretch = 'expanded'; const w = g.measureText(n).width; g.scale(min(1, 940 / w), 1); g.fillText(n, 0, 0); g.restore(); }); const t = new T.CanvasTexture(c); t.anisotropy = 16; return t; }
 function rampMat(refl, tm, ntex, nm) {
-  return new T.ShaderMaterial({ transparent: false, uniforms: { ...SKYU, R: { value: refl }, TM: { value: tm }, N: { value: ntex }, nm: { value: nm }, na: { value: [1, 1, 1, 1, 1, 1] }, cs: { value: Array.from({ length: 6 }, () => new T.Vector4(0, 0, 1, 1)) }, ch: { value: Array.from({ length: 6 }, () => new T.Vector2(1, 0)) }, cam: { value: V3() }, amb: { value: 1 }, q: { value: 1 } },
+  const K = nm.length, fill = f => Array.from({ length: K }, f);
+  return new T.ShaderMaterial({ transparent: false, uniforms: { ...SKYU, R: { value: refl }, TM: { value: tm }, N: { value: ntex }, nm: { value: nm }, na: { value: fill(() => 1) }, cs: { value: fill(() => new T.Vector4(0, 0, 1, 1)) }, ch: { value: fill(() => new T.Vector2(1, 0)) }, cam: { value: V3() }, amb: { value: 1 }, q: { value: 1 } },
     vertexShader: 'uniform mat4 TM;varying vec3 w;varying vec4 rp;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;rp=TM*p;gl_Position=projectionMatrix*viewMatrix*p;}',
-    fragmentShader: `uniform vec3 hor,mid,zen,glow,lit,shd,gnd,sun,cam;uniform float t,star,high,tree,gk,amb,q;uniform sampler2D R,N;uniform vec4 nm[6],cs[6];uniform float na[6];uniform vec2 ch[6];varying vec3 w;varying vec4 rp;${NOISE}
+    fragmentShader: `uniform vec3 hor,mid,zen,glow,lit,shd,gnd,sun,cam;uniform float t,star,high,tree,gk,amb,q;uniform sampler2D R,N;uniform vec4 nm[${K}],cs[${K}];uniform float na[${K}];uniform vec2 ch[${K}];varying vec3 w;varying vec4 rp;${NOISE}
 float ln(float d,float e,float k){return smoothstep(e+k,e,abs(d));}
 void main(){vec3 vv=cam-w;float D=length(vv);vec3 v=vv/D;float wt=smoothstep(.30,.62,fb(w.xz*.085+3.)*.8+.2*n2(w.xz*.9));float fw=max(fwidth(w.x),fwidth(w.z));
 float g1=n2(w.xz*vec2(1.7,5.)+vec2(t*.35,t*.1)),g2=n2(w.xz*vec2(3.1,9.)-vec2(t*.22,t*.3));vec2 rip=(vec2(g1,g2)-.5)*mix(.011,.0042,wt)*(1.+6./(D+4.));
@@ -98,9 +101,9 @@ float fr=.045+.955*pow(1.-max(v.y,0.),5.);fr=mix(fr*.50,min(1.,fr*.98+.10),wt);
 float gr=n2(w.xz*7.)*.5+n2(w.xz*31.)*.5;vec3 a=mix(gnd*1.5,gnd*.62,wt)*(.78+.44*gr)*(1.+amb*.6)+hor*.012;
 float jx=ln(mod(w.x+4.,16.)-8.,.02,fw*1.2+.01),jz=ln(mod(w.z+4.,16.)-8.,.02,fw*1.2+.01);a*=1.-.38*max(jx,jz)*smoothstep(90.,20.,D);
 float ed=.75+.25*n2(w.xz*9.);float yl=ln(w.z-11.5-9.*sin(w.x*.021),.075,fw+.01)+ln(w.x+w.z*.55-52.,.075,fw+.01);vec3 pt=vec3(.62,.46,.14)*(.35+.9*amb);a=mix(a,pt*.55,clamp(yl,0.,1.)*ed*.75*smoothstep(150.,40.,D));
-float nk=0.;for(int i=0;i<6;i++){vec2 p=w.xz-nm[i].xy;float c=cos(nm[i].w),s=sin(nm[i].w);p=vec2(c*p.x+s*p.y,-s*p.x+c*p.y)/nm[i].z;p.y/=1.9;if(abs(p.x)<.5&&abs(p.y)<.25){float f=float(i);vec2 u=vec2((p.x+.5)*.5+.5*mod(f,2.),1.-((p.y+.25)*2.+floor(f/2.))/3.);nk=max(nk,texture2D(N,u).a*na[i]);}}
+float nk=0.;for(int i=0;i<${K};i++){vec2 p=w.xz-nm[i].xy;float c=cos(nm[i].w),s=sin(nm[i].w);p=vec2(c*p.x+s*p.y,-s*p.x+c*p.y)/nm[i].z;p.y/=1.9;if(abs(p.x)<.5&&abs(p.y)<.25){float f=float(i);vec2 u=vec2((p.x+.5)*.5+.5*mod(f,2.),1.-((p.y+.25)*2.+floor(f/2.))/${Math.ceil(K / 2)}.);nk=max(nk,texture2D(N,u).a*na[i]);}}
 a=mix(a,vec3(.80,.84,.90)*(.30+.55*amb),nk*(.72+.2*gr));fr*=1.-nk*.45;
-float sh=1.;for(int i=0;i<6;i++){vec2 p=w.xz-cs[i].xy;p=vec2(ch[i].x*p.x-ch[i].y*p.y,ch[i].y*p.x+ch[i].x*p.y);float e=length(p/cs[i].zw);sh*=1.-.62*smoothstep(1.15,.15,e);}a*=sh;
+float sh=1.;for(int i=0;i<${K};i++){vec2 p=w.xz-cs[i].xy;p=vec2(ch[i].x*p.x-ch[i].y*p.y,ch[i].y*p.x+ch[i].x*p.y);float e=length(p/cs[i].zw);sh*=1.-.62*smoothstep(1.15,.15,e);}a*=sh;
 rf=max(rf,vec3(0.));vec3 c=a+rf*fr*mix(.86,1.,wt);float fg=smoothstep(60.,230.,D);c=mix(c,mix(hor,mid,.35)*.62+gnd*.2,fg*.55);gl_FragColor=vec4(c,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>

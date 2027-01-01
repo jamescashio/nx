@@ -37,7 +37,7 @@ export class WebGLRenderer extends THREE.WebGLRenderer {
         let a = now(); for (const [k, e] of open) { const [m, id] = e, g = P.get(m).programs; let ok = true;
           if (g) for (const q of g.values()) { if (can) { if (!q.isReady()) { ok = false; break; } } else if (!done.has(q)) { done.add(q); try { q.getUniforms(); } catch { } if (now() - a > 12) { await rest(); a = now(); } } }
           e[2] ||= now(); if (!ok && now() - e[2] < 60000) continue;
-          for (const x of maps(m)) { if (pics.has(x) || x.isRenderTargetTexture || !x.image || !x.version) continue; pics.add(x); try { R.initTexture(x); } catch { } if (now() - a > 12) { await rest(); a = now(); } }
+          for (const x of maps(m)) { if (pics.has(x) || x.isRenderTargetTexture || x.isDepthTexture || !x.image || !x.version) continue; pics.add(x); try { R.initTexture(x); } catch { } if (now() - a > 12) { await rest(); a = now(); } }
           of(m).set(id, 2); open.delete(k); made++; if (now() - a > 12) { say(); await rest(); a = now(); } }
         say(); if (open.size) await new Promise(r => setTimeout(r, 25));
         // a page that only draws when something changes needs a nudge
